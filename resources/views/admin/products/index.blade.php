@@ -45,7 +45,7 @@
                                 <div class="d-flex align-items-center gap-3">
                                     <span class="thumb-sm">
                                         @if($product->thumbnail)
-                                            <img src="{{ asset('storage/'.$product->thumbnail) }}" alt="" onerror="this.remove()">
+                                            <img src="{{ \App\Support\Media::url($product->thumbnail) }}" alt="" onerror="this.remove()">
                                         @endif
                                         <span class="media-fallback"><i class="bi bi-image"></i></span>
                                     </span>

@@ -123,7 +123,7 @@
                         <h2 class="form-section-title">Thumbnail</h2>
                         <p class="form-section-desc">Main image on cards and the product page. Max 2 MB.</p>
                         @if($product?->thumbnail)
-                            <img src="{{ asset('storage/'.$product->thumbnail) }}" onerror="this.remove()" class="preview-img mb-2" alt="Current thumbnail">
+                            <img src="{{ \App\Support\Media::url($product->thumbnail) }}" onerror="this.remove()" class="preview-img mb-2" alt="Current thumbnail">
                         @endif
                         <input type="file" name="thumbnail" class="form-control form-control-sm @error('thumbnail') is-invalid @enderror" accept="image/*" aria-label="Thumbnail">
                     </div>
@@ -135,7 +135,7 @@
                             <ul class="gallery-list">
                                 @foreach($product->images as $img)
                                     <li>
-                                        <img src="{{ asset('storage/'.$img->path) }}" alt="" onerror="this.style.visibility='hidden'">
+                                        <img src="{{ \App\Support\Media::url($img->path) }}" alt="" onerror="this.style.visibility='hidden'">
                                         <button type="submit" form="delete-image-{{ $img->id }}" title="Remove image" aria-label="Remove image"><i class="bi bi-x-lg"></i></button>
                                     </li>
                                 @endforeach

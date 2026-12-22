@@ -35,7 +35,7 @@
                 @if($featuredDrop)
                     <a href="{{ route('product', $featuredDrop->slug) }}" class="featured-drop" data-hero-stagger>
                         @if($featuredDrop->thumbnail)
-                            <img src="{{ asset('storage/'.$featuredDrop->thumbnail) }}" alt="{{ $featuredDrop->name }}" width="56" height="56">
+                            <img src="{{ \App\Support\Media::url($featuredDrop->thumbnail) }}" alt="{{ $featuredDrop->name }}" width="56" height="56">
                         @endif
                         <div>
                             <span class="drop-kicker">Featured Drop</span>

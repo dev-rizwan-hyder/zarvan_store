@@ -20,7 +20,7 @@
                 <div class="pdp-gallery">
                     <div class="media">
                         @if($gallery->isNotEmpty())
-                            <img src="{{ asset('storage/'.$gallery->first()) }}" id="mainImage" alt="{{ $product->name }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                            <img src="{{ \App\Support\Media::url($gallery->first()) }}" id="mainImage" alt="{{ $product->name }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
                         @endif
                         <span class="media-fallback" aria-hidden="true"><i class="bi bi-image"></i></span>
                         @if(! $inStock)
@@ -33,8 +33,8 @@
                     @if($gallery->count() > 1)
                         <div class="thumbs" role="list" aria-label="Product images">
                             @foreach($gallery as $path)
-                                <button type="button" class="thumb {{ $loop->first ? 'active' : '' }}" data-src="{{ asset('storage/'.$path) }}" aria-label="Show image {{ $loop->iteration }}" role="listitem">
-                                    <img src="{{ asset('storage/'.$path) }}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+                                <button type="button" class="thumb {{ $loop->first ? 'active' : '' }}" data-src="{{ \App\Support\Media::url($path) }}" aria-label="Show image {{ $loop->iteration }}" role="listitem">
+                                    <img src="{{ \App\Support\Media::url($path) }}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
                                 </button>
                             @endforeach
                         </div>

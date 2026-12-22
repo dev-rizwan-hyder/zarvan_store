@@ -69,3 +69,17 @@ Route::middleware(['auth', 'admin'])->prefix('/admin')->name('admin.')->group(fu
     Route::get('settings', [AdminSettingController::class, 'index'])->name('settings.index');
     Route::post('settings', [AdminSettingController::class, 'update'])->name('settings.update');
 });
+
+// Fallback storage file server when public/storage symlink is absent or broken on live hosts
+Route::get('/storage/{path}', function (string $path) {
+    $base = realpath(storage_path('app/public'));
+    $full = $base ? realpath($base.DIRECTORY_SEPARATOR.$path) : false;
+
+    if (! $base || ! $full || ! str_starts_with($full, $base.DIRECTORY_SEPARATOR) || ! is_file($full)) {
+        abort(404);
+    }
+
+    return response()->file($full, [
+        'Cache-Control' => 'public, max-age=31536000',
+    ]);
+})->where('path', '.*');

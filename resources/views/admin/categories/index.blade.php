@@ -29,7 +29,7 @@
                                         @if($isChild)<i class="bi bi-arrow-return-right text-muted small"></i>@endif
                                         <span class="thumb-sm">
                                             @if($category->image)
-                                                <img src="{{ asset('storage/'.$category->image) }}" alt="" onerror="this.remove()">
+                                                <img src="{{ \App\Support\Media::url($category->image) }}" alt="" onerror="this.remove()">
                                             @endif
                                             <span class="media-fallback"><i class="bi bi-folder2"></i></span>
                                         </span>

@@ -11,7 +11,7 @@
 @endphp
 <span class="media {{ $class }}">
     @if(! empty($path))
-        <img src="{{ asset('storage/'.$path) }}" alt="{{ $alt ?? '' }}" loading="lazy" onerror="this.remove()">
+        <img src="{{ \App\Support\Media::url($path) }}" alt="{{ $alt ?? '' }}" loading="lazy" onerror="this.remove()">
     @endif
     <span class="media-fallback" aria-hidden="true"><i class="bi {{ $icon }}"></i></span>
     {!! $overlay ?? '' !!}

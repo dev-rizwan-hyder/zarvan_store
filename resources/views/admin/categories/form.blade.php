@@ -36,7 +36,7 @@
                     <p class="form-section-desc">Used on the homepage category tiles. Square images work best.</p>
                     <div class="d-flex align-items-center gap-3">
                         @if($category?->image)
-                            <img src="{{ asset('storage/'.$category->image) }}" onerror="this.remove()" class="preview-img" alt="Current image">
+                            <img src="{{ \App\Support\Media::url($category->image) }}" onerror="this.remove()" class="preview-img" alt="Current image">
                         @endif
                         <input type="file" name="image" class="form-control form-control-sm @error('image') is-invalid @enderror" accept="image/*" aria-label="Image">
                     </div>
