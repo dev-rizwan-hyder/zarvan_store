@@ -1,3 +1,4 @@
+
 name: Zarvan Store CI/CD
 
 on:
@@ -26,9 +27,10 @@ concurrency:
 
 jobs:
 
-  # --------------------------------------------------
-  # JOB 1: TEST AND BUILD
-  # --------------------------------------------------
+  # ==========================================
+  # JOB 1: CI - TEST AND BUILD
+  # ==========================================
+
   build:
     name: Test and Build Laravel Application
     runs-on: ubuntu-latest
@@ -45,11 +47,11 @@ jobs:
           coverage: none
 
       - name: Setup Node.js
+        if: hashFiles('package-lock.json') != ''
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-        if: hashFiles('package-lock.json') != ''
 
       - name: Validate Composer
         run: composer validate --strict
@@ -65,16 +67,15 @@ jobs:
       - name: Install Composer Dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Install and Build Frontend Assets
+      - name: Build Frontend Assets
         run: |
           if [ -f package-lock.json ]; then
             npm ci
             npm run build
           elif [ -f package.json ]; then
-            echo "package.json exists but package-lock.json is missing."
-            echo "Skipping npm build. Commit package-lock.json if this project uses npm."
+            echo "package-lock.json missing. Skipping npm build."
           else
-            echo "No frontend package.json found. Skipping frontend build."
+            echo "No frontend build required."
           fi
 
       - name: PHP Syntax Check
@@ -90,7 +91,7 @@ jobs:
           touch database/testing.sqlite
           php artisan key:generate
 
-      - name: Run Database Migrations and Tests
+      - name: Run Laravel Migrations and Tests
         env:
           APP_ENV: testing
           DB_CONNECTION: sqlite
@@ -103,11 +104,6 @@ jobs:
           php artisan config:clear
           php artisan migrate --force
           php artisan test
-
-      # --------------------------------------------------
-      # Create production artifact only for master push
-      # or manual production deployment.
-      # --------------------------------------------------
 
       - name: Install Production Dependencies
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_production)
@@ -137,9 +133,10 @@ jobs:
           include-hidden-files: true
           retention-days: 3
 
-  # --------------------------------------------------
+  # ==========================================
   # JOB 2: DEPLOY TO HOSTINGER
-  # --------------------------------------------------
+  # ==========================================
+
   deploy:
     name: Deploy to Hostinger Production
     runs-on: ubuntu-latest
@@ -163,24 +160,40 @@ jobs:
           name: zarvan-store-release
           path: release
 
-      # --------------------------------------------------
-      # SSH CONFIGURATION
-      # --------------------------------------------------
+      # ==========================================
+      # SSH KEY CONFIGURATION
+      # ==========================================
 
       - name: Configure Hostinger SSH
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          SSH_PRIVATE_KEY_B64: ${{ secrets.HOSTINGER_SSH_KEY_B64 }}
           SSH_HOST: ${{ secrets.HOSTINGER_HOST }}
           SSH_PORT: ${{ secrets.HOSTINGER_PORT }}
         run: |
-          set -e
+          set -euo pipefail
+
+          if [ -z "$SSH_PRIVATE_KEY_B64" ]; then
+            echo "ERROR: HOSTINGER_SSH_KEY_B64 secret is missing."
+            exit 1
+          fi
 
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
 
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          printf '%s' "$SSH_PRIVATE_KEY_B64" |
+            base64 --decode > ~/.ssh/id_deploy
+
           chmod 600 ~/.ssh/id_deploy
 
+          # Validate the private key format.
+          if ! ssh-keygen -y -P "" -f ~/.ssh/id_deploy > ~/.ssh/deploy.pub; then
+            echo "ERROR: Invalid or passphrase-protected SSH private key."
+            exit 1
+          fi
+
+          echo "Private SSH key validated."
+
+          # Verify Hostinger server fingerprint.
           ssh-keyscan -t ed25519 -p "$SSH_PORT" "$SSH_HOST" > ~/.ssh/host_key
 
           ACTUAL_FINGERPRINT=$(
@@ -190,18 +203,18 @@ jobs:
           EXPECTED_FINGERPRINT="SHA256:52GyC296GS/AhZ/d8DG1tMD/TbCPm/paOAfFbKQ9F+A"
 
           if [ "$ACTUAL_FINGERPRINT" != "$EXPECTED_FINGERPRINT" ]; then
-            echo "Hostinger SSH fingerprint verification failed."
+            echo "ERROR: Hostinger fingerprint verification failed."
             exit 1
           fi
 
           cat ~/.ssh/host_key >> ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-          echo "Hostinger SSH fingerprint verified."
+          echo "Hostinger SSH configuration completed."
 
-      # --------------------------------------------------
+      # ==========================================
       # TEST SSH CONNECTION
-      # --------------------------------------------------
+      # ==========================================
 
       - name: Verify Hostinger SSH Connection
         env:
@@ -209,17 +222,20 @@ jobs:
           HOSTINGER_PORT: ${{ secrets.HOSTINGER_PORT }}
           HOSTINGER_USER: ${{ secrets.HOSTINGER_USER }}
         run: |
+          set -e
+
           ssh \
             -i ~/.ssh/id_deploy \
             -p "$HOSTINGER_PORT" \
+            -o IdentitiesOnly=yes \
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
             "$HOSTINGER_USER@$HOSTINGER_HOST" \
             "echo 'Hostinger SSH connection successful'"
 
-      # --------------------------------------------------
-      # DEPLOY FILES
-      # --------------------------------------------------
+      # ==========================================
+      # UPLOAD APPLICATION
+      # ==========================================
 
       - name: Upload Application to Hostinger
         env:
@@ -231,7 +247,7 @@ jobs:
           set -e
 
           if [ -z "$DEPLOY_PATH" ]; then
-            echo "HOSTINGER_DEPLOY_PATH secret is missing."
+            echo "ERROR: HOSTINGER_DEPLOY_PATH is missing."
             exit 1
           fi
 
@@ -241,13 +257,13 @@ jobs:
             --exclude='storage/' \
             --exclude='public/storage' \
             --exclude='public/images/store/' \
-            -e "ssh -i ~/.ssh/id_deploy -p $HOSTINGER_PORT -o StrictHostKeyChecking=yes" \
+            -e "ssh -i ~/.ssh/id_deploy -p $HOSTINGER_PORT -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
             release/ \
             "$HOSTINGER_USER@$HOSTINGER_HOST:$DEPLOY_PATH/"
 
-      # --------------------------------------------------
-      # LARAVEL PRODUCTION COMMANDS
-      # --------------------------------------------------
+      # ==========================================
+      # LARAVEL DEPLOYMENT
+      # ==========================================
 
       - name: Run Laravel Deployment Commands
         env:
@@ -256,9 +272,12 @@ jobs:
           HOSTINGER_USER: ${{ secrets.HOSTINGER_USER }}
           DEPLOY_PATH: ${{ secrets.HOSTINGER_DEPLOY_PATH }}
         run: |
+          set -e
+
           ssh \
             -i ~/.ssh/id_deploy \
             -p "$HOSTINGER_PORT" \
+            -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             "$HOSTINGER_USER@$HOSTINGER_HOST" \
             "bash -s -- '$DEPLOY_PATH'" <<'REMOTE'
@@ -273,16 +292,15 @@ jobs:
 
           php artisan down || true
 
-          # Ensure maintenance mode is disabled if a command fails.
           trap 'php artisan up || true' EXIT
 
           echo "Running database migrations..."
           php artisan migrate --force
 
-          echo "Clearing old caches..."
+          echo "Clearing application caches..."
           php artisan optimize:clear
 
-          echo "Caching Laravel configuration..."
+          echo "Caching configuration..."
           php artisan config:cache
 
           echo "Caching routes..."
@@ -291,27 +309,29 @@ jobs:
           echo "Caching views..."
           php artisan view:cache
 
-          echo "Creating storage link if missing..."
+          echo "Creating storage symlink..."
           if [ ! -L public/storage ]; then
             php artisan storage:link
           fi
 
-          echo "Setting storage permissions..."
+          echo "Setting permissions..."
           chmod -R ug+rwX storage bootstrap/cache
 
-          echo "Restarting Laravel queues..."
+          echo "Restarting queues..."
           php artisan queue:restart || true
 
-          echo "Deployment commands completed."
-
+          echo "Bringing application online..."
           php artisan up
+
           trap - EXIT
+
+          echo "Laravel deployment completed successfully."
 
           REMOTE
 
-      # --------------------------------------------------
-      # LIVE WEBSITE HEALTH CHECK
-      # --------------------------------------------------
+      # ==========================================
+      # PRODUCTION HEALTH CHECK
+      # ==========================================
 
       - name: Verify Production Website
         env:
@@ -320,7 +340,7 @@ jobs:
           set -e
 
           if [ -z "$APP_URL" ]; then
-            echo "APP_URL repository variable is missing."
+            echo "ERROR: APP_URL variable is missing."
             exit 1
           fi
 
@@ -342,4 +362,4 @@ jobs:
             "$APP_URL/"
 
           echo ""
-          echo "Production deployment completed successfully."
+          echo "Production deployment successful."
