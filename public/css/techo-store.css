@@ -59,9 +59,14 @@ body {
 
 /* ---- Tier 2: Main Header + Pill Search ---- */
 .mega-header {
+    position: relative;
+    z-index: 1040;
     background: #FFFFFF;
     border-bottom: 1px solid var(--c-line);
     padding: 14px 0;
+}
+.mega-header .dropdown-menu {
+    z-index: 1050;
 }
 .mega-header .wordmark {
     font-family: var(--f-display);
