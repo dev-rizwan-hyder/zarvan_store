@@ -154,6 +154,11 @@ jobs:
       url: ${{ vars.APP_URL }}
 
     steps:
+
+      # ==========================================
+      # DOWNLOAD RELEASE
+      # ==========================================
+
       - name: Download Production Artifact
         uses: actions/download-artifact@v4
         with:
@@ -161,7 +166,7 @@ jobs:
           path: release
 
       # ==========================================
-      # SSH KEY CONFIGURATION
+      # SSH CONFIGURATION
       # ==========================================
 
       - name: Configure Hostinger SSH
@@ -185,15 +190,15 @@ jobs:
 
           chmod 600 ~/.ssh/id_deploy
 
-          # Validate the private key format.
+          # Validate private key
           if ! ssh-keygen -y -P "" -f ~/.ssh/id_deploy > ~/.ssh/deploy.pub; then
-            echo "ERROR: Invalid or passphrase-protected SSH private key."
+            echo "ERROR: Invalid or passphrase-protected SSH key."
             exit 1
           fi
 
           echo "Private SSH key validated."
 
-          # Verify Hostinger server fingerprint.
+          # Verify Hostinger server fingerprint
           ssh-keyscan -t ed25519 -p "$SSH_PORT" "$SSH_HOST" > ~/.ssh/host_key
 
           ACTUAL_FINGERPRINT=$(
@@ -208,12 +213,13 @@ jobs:
           fi
 
           cat ~/.ssh/host_key >> ~/.ssh/known_hosts
+
           chmod 600 ~/.ssh/known_hosts
 
           echo "Hostinger SSH configuration completed."
 
       # ==========================================
-      # TEST SSH CONNECTION
+      # VERIFY SSH CONNECTION
       # ==========================================
 
       - name: Verify Hostinger SSH Connection
@@ -234,7 +240,7 @@ jobs:
             "echo 'Hostinger SSH connection successful'"
 
       # ==========================================
-      # UPLOAD APPLICATION
+      # UPLOAD APPLICATION FILES
       # ==========================================
 
       - name: Upload Application to Hostinger
@@ -262,7 +268,7 @@ jobs:
             "$HOSTINGER_USER@$HOSTINGER_HOST:$DEPLOY_PATH/"
 
       # ==========================================
-      # LARAVEL DEPLOYMENT
+      # LARAVEL DEPLOYMENT COMMANDS
       # ==========================================
 
       - name: Run Laravel Deployment Commands
@@ -290,16 +296,21 @@ jobs:
 
           echo "Starting Laravel deployment..."
 
+          # Enable maintenance mode
           php artisan down || true
 
+          # Restore online mode if any command fails
           trap 'php artisan up || true' EXIT
 
+          # Database migrations
           echo "Running database migrations..."
           php artisan migrate --force
 
+          # Clear old caches
           echo "Clearing application caches..."
           php artisan optimize:clear
 
+          # Rebuild caches
           echo "Caching configuration..."
           php artisan config:cache
 
@@ -309,17 +320,31 @@ jobs:
           echo "Caching views..."
           php artisan view:cache
 
-          echo "Creating storage symlink..."
-          if [ ! -L public/storage ]; then
-            php artisan storage:link
+          # Create storage directory
+          echo "Preparing public storage..."
+          mkdir -p storage/app/public
+
+          # Create symbolic link without PHP exec()
+          if [ -L public/storage ]; then
+              echo "Storage symbolic link already exists."
+          elif [ -e public/storage ]; then
+              echo "ERROR: public/storage exists but is not a symbolic link."
+              echo "Inspect this directory before replacing it."
+              exit 1
+          else
+              ln -s "$APP_DIR/storage/app/public" "$APP_DIR/public/storage"
+              echo "Storage symbolic link created."
           fi
 
-          echo "Setting permissions..."
+          # Permissions
+          echo "Setting directory permissions..."
           chmod -R ug+rwX storage bootstrap/cache
 
-          echo "Restarting queues..."
+          # Queue restart
+          echo "Restarting Laravel queues..."
           php artisan queue:restart || true
 
+          # Bring website online
           echo "Bringing application online..."
           php artisan up
 
@@ -330,7 +355,7 @@ jobs:
           REMOTE
 
       # ==========================================
-      # PRODUCTION HEALTH CHECK
+      # HEALTH CHECK
       # ==========================================
 
       - name: Verify Production Website
