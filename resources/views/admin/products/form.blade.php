@@ -54,14 +54,14 @@
                             <div class="col-sm-4">
                                 <label class="form-label" for="price">Price <span class="req">*</span></label>
                                 <div class="input-group">
-                                    <span class="input-group-text">Rs.</span>
+                                    <span class="input-group-text">SAR</span>
                                     <input type="number" name="price" id="price" step="0.01" min="0" class="form-control num @error('price') is-invalid @enderror" value="{{ old('price', $product?->price ?? '') }}" required>
                                 </div>
                             </div>
                             <div class="col-sm-4">
                                 <label class="form-label" for="sale_price">Sale price</label>
                                 <div class="input-group">
-                                    <span class="input-group-text">Rs.</span>
+                                    <span class="input-group-text">SAR</span>
                                     <input type="number" name="sale_price" id="sale_price" step="0.01" min="0" class="form-control num @error('sale_price') is-invalid @enderror" value="{{ old('sale_price', $product?->sale_price ?? '') }}">
                                 </div>
                             </div>

@@ -1,116 +1,146 @@
 <x-layout>
     @php
-        $tiles = $categories->take(4);
-        $featuredDrop = $featured->first() ?? $latest->first();
-        $filterCats = $latest->map(fn ($p) => $p->category?->parent ?? $p->category)->filter()->unique('id')->values();
-        $heroEyebrow = \App\Models\StoreSetting::getValue('hero_eyebrow', 'COLLECTION 2026');
-        $heroTitle = \App\Models\StoreSetting::getValue('hero_title', 'Objects of Modern Form.');
-        $heroSubtitle = \App\Models\StoreSetting::getValue('hero_subtitle', 'Architectural essentials across tech, apparel, and living.');
-        $heroCta = \App\Models\StoreSetting::getValue('hero_cta', 'Explore Collection');
         $heroImage = \App\Models\StoreSetting::getValue('hero_image');
-        $marqueeText = \App\Models\StoreSetting::getValue('marquee_text', 'ZARVAN • MULTI-CATEGORY FLAGSHIP • EXPRESS SHIPPING • NEW ARRIVALS • USE CODE WELCOME10 •');
-        $promoEyebrow = \App\Models\StoreSetting::getValue('promo_eyebrow', 'Private Invitation');
-        $promoTitle = \App\Models\StoreSetting::getValue('promo_title', 'Ten percent off your first order.');
-        $promoSubtitle = \App\Models\StoreSetting::getValue('promo_subtitle', 'Experience the flagship collection across electronics, tailored apparel, and architectural homeware.');
-        $promoCode = \App\Models\StoreSetting::getValue('promo_code', 'WELCOME10');
         $promoImage = \App\Models\StoreSetting::getValue('promo_image');
+        $promoCode = \App\Models\StoreSetting::getValue('promo_code', 'WELCOME10');
         $shippingFeeVal = (float) \App\Models\StoreSetting::getValue('shipping_fee', 250);
         $freeOverVal = (float) \App\Models\StoreSetting::getValue('free_shipping_over', 5000);
     @endphp
 
-    {{-- Section 1: Full-Bleed Dark Cinematic Hero --}}
-    <section class="cinema-hero">
-        <div class="cinema-hero-bg" data-parallax-hero>
-            <img src="{{ $heroImage ? \App\Support\Media::url($heroImage) : asset('images/store/hero-main.jpg') }}"
-                 alt="ZARVAN flagship collection"
-                 fetchpriority="high"
-                 width="1600" height="900">
-            <div class="cinema-hero-vignette" aria-hidden="true"></div>
-        </div>
-
-        <div class="container cinema-hero-inner">
-            <div class="cinema-hero-top">
-                <span class="season-tag" data-hero-stagger>{{ $heroEyebrow }}</span>
-            </div>
-
-            <div class="cinema-hero-center">
-                <h1 data-hero-stagger>{{ $heroTitle }}</h1>
-                <p data-hero-stagger>{{ $heroSubtitle }}</p>
-                <div data-hero-stagger>
-                    <a href="{{ route('shop') }}" class="btn-magnetic" data-magnetic>
-                        <span>{{ $heroCta }}</span>
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
+    {{-- 1. Hero Split Row (Left Category Sidebar + Center Slider + Right 2 Mini-Promos) --}}
+    <section class="techo-hero-band">
+        <div class="container">
+            <div class="row g-3 align-items-stretch">
+                <div class="col-lg-3 d-none d-lg-block">
+                    <nav class="cat-sidebar-menu" aria-label="Department links">
+                        @foreach($categories as $cat)
+                            @php $cnt = $cat->products_count ?: $cat->children->sum('products_count'); @endphp
+                            <a href="{{ route('category', $cat->slug) }}">
+                                <span><i class="bi bi-chevron-right me-2 small text-primary"></i>{{ $cat->name }}</span>
+                                <span class="cat-count num">{{ $cnt }}</span>
+                            </a>
+                        @endforeach
+                        <a href="{{ route('shop') }}" class="fw-semibold text-primary">
+                            <span>View All Departments</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </nav>
                 </div>
-            </div>
 
-            <div class="cinema-hero-bottom">
-                @if($featuredDrop)
-                    <a href="{{ route('product', $featuredDrop->slug) }}" class="featured-drop" data-hero-stagger>
-                        @if($featuredDrop->thumbnail)
-                            <img src="{{ \App\Support\Media::url($featuredDrop->thumbnail) }}" alt="{{ $featuredDrop->name }}" width="56" height="56">
-                        @endif
-                        <div>
-                            <span class="drop-kicker">Featured Drop</span>
-                            <strong>{{ $featuredDrop->name }}</strong>
-                            <span class="drop-price num">Rs. {{ number_format($featuredDrop->effective_price, 0) }}</span>
+                <div class="col-lg-6">
+                    <div id="heroCarousel" class="carousel slide techo-slider" data-bs-ride="carousel">
+                        <div class="carousel-indicators">
+                            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
                         </div>
-                        <i class="bi bi-arrow-up-right"></i>
-                    </a>
-                @endif
+                        <div class="carousel-inner h-100">
+                            <div class="carousel-item active techo-slide h-100">
+                                <img src="{{ $heroImage ? \App\Support\Media::url($heroImage) : asset('images/store/hero-main.jpg') }}" alt="Flagship Tech &amp; Essentials" fetchpriority="high">
+                                <div class="techo-slide-copy">
+                                    <span class="techo-slide-tag">Save 10% &middot; Code {{ $promoCode }}</span>
+                                    <h1>Next-Gen Tech &amp; Daily Essentials</h1>
+                                    <p>Smartphones, creator laptops, apparel, and homeware at transparent SAR pricing.</p>
+                                    <a href="{{ route('shop') }}" class="btn btn-primary px-4 py-2 fw-semibold">Shop Now <i class="bi bi-arrow-right ms-1"></i></a>
+                                </div>
+                            </div>
+                            <div class="carousel-item techo-slide h-100">
+                                <img src="{{ $promoImage ? \App\Support\Media::url($promoImage) : asset('images/store/promo-banner.jpg') }}" alt="Flash Sale Deals" loading="lazy">
+                                <div class="techo-slide-copy">
+                                    <span class="techo-slide-tag">Flash Deals</span>
+                                    <h2>Up to 15% Off Featured Drops</h2>
+                                    <p>Free express delivery on orders over SAR {{ number_format($freeOverVal, 0) }} across Pakistan.</p>
+                                    <a href="#flash-deals" class="btn btn-primary px-4 py-2 fw-semibold">Explore Deals <i class="bi bi-arrow-right ms-1"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                <a href="#bento-categories" class="scroll-cue" aria-label="Scroll to categories">
-                    <span>Scroll</span>
-                    <span class="scroll-line"></span>
-                </a>
+                <div class="col-lg-3">
+                    <div class="mini-promo-stack">
+                        <a href="{{ route('category', 'electronics') }}" class="mini-promo-card">
+                            <img src="{{ asset('images/store/cat-electronics.jpg') }}" alt="Electronics" loading="lazy">
+                            <div class="copy">
+                                <span class="kicker">Tech Edit</span>
+                                <h3>Smartphones &amp; Laptops</h3>
+                                <span class="cta">Shop Electronics</span>
+                            </div>
+                        </a>
+                        <a href="{{ route('category', 'home-kitchen') }}" class="mini-promo-card">
+                            <img src="{{ asset('images/store/cat-home.jpg') }}" alt="Home &amp; Kitchen" loading="lazy">
+                            <div class="copy">
+                                <span class="kicker">Home Studio</span>
+                                <h3>Kitchen &amp; Living</h3>
+                                <span class="cta">Shop Home</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    {{-- Section 2: Infinite Animated Brand Marquee --}}
-    <div class="brand-marquee" aria-label="Store highlights">
-        <div class="marquee-track">
-            @for($i = 0; $i < 4; $i++)
-                <span>{{ $marqueeText }}</span>
-            @endfor
-        </div>
-    </div>
-
-    {{-- Section 3: Asymmetric Bento Grid for Categories --}}
-    @if($tiles->isNotEmpty())
-        <section class="section section-ivory" id="bento-categories" data-reveal-section>
-            <div class="container">
-                <div class="section-head section-head--flagship">
-                    <div>
-                        <span class="eyebrow">01 &mdash; Departments</span>
-                        <h2>Curated Worlds</h2>
-                        <p class="section-sub">Explore signature objects across four flagship departments.</p>
+    {{-- 2. 4-Column Trust / Policy Strip --}}
+    <section class="techo-trust">
+        <div class="container">
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+                <div class="col">
+                    <div class="techo-trust-card">
+                        <i class="bi bi-truck"></i>
+                        <div>
+                            <strong>Free Shipping</strong>
+                            <span>On orders over SAR {{ number_format($freeOverVal, 0) }}</span>
+                        </div>
                     </div>
-                    <a href="{{ route('shop') }}" class="btn-outline-pill">
-                        <span>View All</span>
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
                 </div>
+                <div class="col">
+                    <div class="techo-trust-card">
+                        <i class="bi bi-cash-coin"></i>
+                        <div>
+                            <strong>Cash on Delivery</strong>
+                            <span>Pay securely at your doorstep</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="techo-trust-card">
+                        <i class="bi bi-arrow-repeat"></i>
+                        <div>
+                            <strong>Easy Returns</strong>
+                            <span>Hassle-free 14-day policy</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="techo-trust-card">
+                        <i class="bi bi-headset"></i>
+                        <div>
+                            <strong>24/7 Support</strong>
+                            <span>Dedicated customer care</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-                <div class="bento-grid" data-reveal-grid>
-                    @foreach($tiles as $category)
-                        @php
-                            $itemCount = $category->products_count ?: $category->children()->withCount('products')->get()->sum('products_count');
-                        @endphp
-                        <a href="{{ route('category', $category->slug) }}"
-                           class="bento-tile bento-tile--{{ $loop->iteration }}"
-                           data-bento-tilt
-                           data-reveal-item>
-                            @include('storefront.partials.media', ['path' => $category->image, 'alt' => $category->name, 'icon' => 'bi-grid'])
-                            <div class="bento-scrim" aria-hidden="true"></div>
-                            <span class="bento-index num">0{{ $loop->iteration }}</span>
-                            <div class="bento-content">
-                                <span class="bento-count num">{{ $itemCount }} {{ \Illuminate\Support\Str::plural('piece', $itemCount) }}</span>
-                                <div class="bento-title-row">
-                                    <h3>{{ $category->name }}</h3>
-                                    <span class="bento-arrow-btn"><i class="bi bi-arrow-right"></i></span>
-                                </div>
+    {{-- 3. Shop by Category Horizontal Strip --}}
+    @if($categories->isNotEmpty())
+        <section class="techo-section">
+            <div class="container">
+                <div class="techo-sec-head">
+                    <h2>Shop by Category</h2>
+                    <a href="{{ route('shop') }}" class="text-primary fw-semibold small">View All <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="cat-scroll-row">
+                    @foreach($categories as $category)
+                        @php $cnt = $category->products_count ?: $category->children->sum('products_count'); @endphp
+                        <a href="{{ route('category', $category->slug) }}" class="cat-pill-card">
+                            <div class="cat-pill-thumb">
+                                @include('storefront.partials.media', ['path' => $category->image, 'alt' => $category->name, 'icon' => 'bi-grid'])
                             </div>
+                            <strong>{{ $category->name }}</strong>
+                            <span class="num">{{ $cnt }} {{ \Illuminate\Support\Str::plural('item', $cnt) }}</span>
                         </a>
                     @endforeach
                 </div>
@@ -118,30 +148,28 @@
         </section>
     @endif
 
-    {{-- Section 4: Interactive Filterable Product Showcase --}}
-    @if($latest->isNotEmpty())
-        <section class="section section-stone" id="showcase" data-reveal-section>
+    {{-- 4. Deals of the Day / Flash Sale Row with Live Countdown Timer --}}
+    @if($featured->isNotEmpty())
+        <section class="techo-section-soft" id="flash-deals">
             <div class="container">
-                <div class="section-head section-head--flagship align-items-md-end flex-wrap gap-3">
-                    <div>
-                        <span class="eyebrow">02 &mdash; New Arrivals</span>
-                        <h2>The Edit</h2>
-                        <p class="section-sub">Precision-crafted essentials priced in PKR with nationwide delivery.</p>
+                <div class="techo-sec-head">
+                    <div class="d-flex align-items-center flex-wrap gap-3">
+                        <h2>Deals of the Day</h2>
+                        <div class="countdown-box" data-countdown>
+                            <span class="cd-label">Ends in</span>
+                            <span class="cd-unit" data-cd-h>08</span>
+                            <span>:</span>
+                            <span class="cd-unit" data-cd-m>45</span>
+                            <span>:</span>
+                            <span class="cd-unit" data-cd-s>30</span>
+                        </div>
                     </div>
-
-                    <div class="filter-tabs" role="tablist" aria-label="Filter products by category">
-                        <button type="button" class="filter-tab active" data-filter-tab="all" role="tab" aria-selected="true">All</button>
-                        @foreach($filterCats as $fCat)
-                            <button type="button" class="filter-tab" data-filter-tab="{{ $fCat->slug }}" role="tab" aria-selected="false">{{ $fCat->name }}</button>
-                        @endforeach
-                    </div>
+                    <a href="{{ route('shop') }}" class="text-primary fw-semibold small">All Deals <i class="bi bi-arrow-right"></i></a>
                 </div>
-
-                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 product-grid" data-reveal-grid data-filter-grid>
-                    @foreach($latest as $product)
-                        @php $rootSlug = $product->category?->parent?->slug ?? $product->category?->slug ?? 'other'; @endphp
-                        <div class="col" data-reveal-item data-product-cat="{{ $rootSlug }}">
-                            @include('storefront.partials.product-card', ['product' => $product])
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+                    @foreach($featured->take(4) as $product)
+                        <div class="col">
+                            @include('storefront.partials.product-card', ['product' => $product, 'showStockBar' => true])
                         </div>
                     @endforeach
                 </div>
@@ -149,73 +177,122 @@
         </section>
     @endif
 
-    {{-- Architectural Pillars Band --}}
-    <section class="pillars-band" data-reveal-section>
+    {{-- 5. Tabbed Product Carousels (Featured / New Arrivals / Best Sellers) --}}
+    <section class="techo-section" id="tabbed-products">
         <div class="container">
-            <div class="pillars-grid">
-                <div class="pillar-item" data-reveal-item>
-                    <span class="pillar-num">01 / CRAFTSMANSHIP</span>
-                    <h3>Architectural Materials</h3>
-                    <p>Every piece is selected for enduring form, tactile weight, and daily utility.</p>
+            <div class="techo-sec-head">
+                <h2>Explore Collection</h2>
+                <div class="techo-tabs" role="tablist">
+                    <button type="button" class="techo-tab active" data-techo-tab="new" role="tab" aria-selected="true">New Arrivals</button>
+                    <button type="button" class="techo-tab" data-techo-tab="featured" role="tab" aria-selected="false">Featured</button>
+                    <button type="button" class="techo-tab" data-techo-tab="best" role="tab" aria-selected="false">Best Sellers</button>
                 </div>
-                <div class="pillar-item" data-reveal-item>
-                    <span class="pillar-num">02 / DELIVERY</span>
-                    <h3>Express Nationwide</h3>
-                    <p>
-                        @if($shippingFeeVal > 0 && $freeOverVal > 0)
-                            Flat-rate Rs. {{ number_format($shippingFeeVal, 0) }} shipping across Pakistan, complimentary over Rs. {{ number_format($freeOverVal, 0) }}.
-                        @elseif($shippingFeeVal > 0)
-                            Flat-rate Rs. {{ number_format($shippingFeeVal, 0) }} shipping across Pakistan.
-                        @else
-                            Complimentary nationwide shipping on every order.
-                        @endif
-                    </p>
+            </div>
+
+            <div data-techo-pane="new">
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+                    @foreach($latest->take(8) as $product)
+                        <div class="col">@include('storefront.partials.product-card', ['product' => $product])</div>
+                    @endforeach
                 </div>
-                <div class="pillar-item" data-reveal-item>
-                    <span class="pillar-num">03 / ASSURANCE</span>
-                    <h3>Cash on Delivery</h3>
-                    <p>Pay seamlessly in cash at your doorstep upon delivery with full support.</p>
+            </div>
+            <div data-techo-pane="featured" class="d-none">
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+                    @foreach($featured->take(8) as $product)
+                        <div class="col">@include('storefront.partials.product-card', ['product' => $product])</div>
+                    @endforeach
+                </div>
+            </div>
+            <div data-techo-pane="best" class="d-none">
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+                    @foreach($bestSellers->take(8) as $product)
+                        <div class="col">@include('storefront.partials.product-card', ['product' => $product])</div>
+                    @endforeach
                 </div>
             </div>
         </div>
     </section>
 
-    {{-- Section 5: Dark Editorial Split Lookbook / Promo Spotlight --}}
-    <section class="split-lookbook" data-reveal-section>
-        <div class="split-lookbook-media" data-parallax-promo>
-            <img src="{{ $promoImage ? \App\Support\Media::url($promoImage) : asset('images/store/promo-banner.jpg') }}"
-                 alt="ZARVAN luxury studio objects on travertine plinth"
-                 loading="lazy"
-                 width="2100" height="900">
-        </div>
-        <div class="split-lookbook-copy">
-            <span class="eyebrow">{{ $promoEyebrow }}</span>
-            <h2>{{ $promoTitle }}</h2>
-            <p>{{ $promoSubtitle }}</p>
-            <div class="promo-copy-row">
-                @if($promoCode)
-                    <button type="button" class="btn-copy-code" data-copy-code="{{ $promoCode }}">
-                        <span class="code-label">{{ $promoCode }}</span>
-                        <span class="copy-status"><i class="bi bi-copy me-1"></i>Copy code</span>
-                    </button>
-                @endif
-                <a href="{{ route('shop') }}" class="btn-magnetic btn-magnetic--sm">
-                    <span>Shop Now</span>
-                    <i class="bi bi-arrow-right"></i>
-                </a>
+    {{-- 6. Mid-Page 3 Promo Banners --}}
+    <section class="techo-section pt-0">
+        <div class="container">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <a href="{{ route('category', 'electronics') }}" class="promo-trio-card">
+                        <img src="{{ asset('images/store/cat-electronics.jpg') }}" alt="Audio &amp; Tech" loading="lazy">
+                        <div class="copy">
+                            <span class="small text-uppercase fw-bold" style="color:#93C5FD">Audio &amp; Tech</span>
+                            <h3>Flagship Devices</h3>
+                            <span class="small text-decoration-underline">Shop Now</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{{ route('category', 'fashion') }}" class="promo-trio-card">
+                        <img src="{{ asset('images/store/cat-fashion.jpg') }}" alt="Apparel" loading="lazy">
+                        <div class="copy">
+                            <span class="small text-uppercase fw-bold" style="color:#93C5FD">Apparel</span>
+                            <h3>Everyday Essentials</h3>
+                            <span class="small text-decoration-underline">Shop Now</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{{ route('category', 'groceries') }}" class="promo-trio-card">
+                        <img src="{{ asset('images/store/cat-groceries.jpg') }}" alt="Pantry &amp; Fresh" loading="lazy">
+                        <div class="copy">
+                            <span class="small text-uppercase fw-bold" style="color:#93C5FD">Pantry</span>
+                            <h3>Daily Groceries</h3>
+                            <span class="small text-decoration-underline">Shop Now</span>
+                        </div>
+                    </a>
+                </div>
             </div>
         </div>
     </section>
 
-    @if($latest->isEmpty() && $featured->isEmpty())
-        <section class="section">
+    {{-- 7. Category-Specific Showcase Row --}}
+    @if($showcaseCat && $showcaseProducts->isNotEmpty())
+        <section class="techo-section-soft">
             <div class="container">
-                <div class="empty-state">
-                    <i class="bi bi-box"></i>
-                    <h2>No products yet</h2>
-                    <p>Check back soon.</p>
+                <div class="techo-sec-head">
+                    <h2>{{ $showcaseCat->name }} Showcase</h2>
+                    <a href="{{ route('category', $showcaseCat->slug) }}" class="text-primary fw-semibold small">Shop {{ $showcaseCat->name }} <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="row g-3">
+                    <div class="col-lg-3">
+                        <a href="{{ route('category', $showcaseCat->slug) }}" class="cat-showcase-banner">
+                            <img src="{{ $showcaseCat->image ? \App\Support\Media::url($showcaseCat->image) : asset('images/store/cat-electronics.jpg') }}" alt="{{ $showcaseCat->name }}" loading="lazy">
+                            <div class="copy">
+                                <span class="small text-uppercase fw-bold" style="color:#93C5FD">Department</span>
+                                <h3>{{ $showcaseCat->name }}</h3>
+                                <span class="btn btn-primary btn-sm">Explore Range</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-lg-9">
+                        <div class="row row-cols-2 row-cols-md-4 g-3 h-100">
+                            @foreach($showcaseProducts as $product)
+                                <div class="col">@include('storefront.partials.product-card', ['product' => $product])</div>
+                            @endforeach
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
     @endif
+
+    {{-- 8. Brand Logo Strip --}}
+    <section class="brand-strip" aria-label="Featured brands">
+        <div class="container">
+            <div class="brand-strip-grid">
+                <div class="brand-chip">ZARVAN</div>
+                <div class="brand-chip">NORDIC</div>
+                <div class="brand-chip">ATELIER</div>
+                <div class="brand-chip">KINETIC</div>
+                <div class="brand-chip">STUDIO</div>
+                <div class="brand-chip">ESSENTIAL</div>
+            </div>
+        </div>
+    </section>
 </x-layout>

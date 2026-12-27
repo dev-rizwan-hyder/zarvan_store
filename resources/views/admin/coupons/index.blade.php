@@ -30,8 +30,8 @@
                         @endphp
                         <tr>
                             <td><a href="{{ route('admin.coupons.edit', $coupon) }}" class="primary mono">{{ $coupon->code }}</a></td>
-                            <td class="num text-start">{{ $coupon->type === 'percent' ? rtrim(rtrim(number_format($coupon->value, 2), '0'), '.').'% off' : 'Rs. '.number_format($coupon->value, 0).' off' }}</td>
-                            <td class="num">{{ (float) $coupon->min_order > 0 ? 'Rs. '.number_format($coupon->min_order, 0) : '—' }}</td>
+                            <td class="num text-start">{{ $coupon->type === 'percent' ? rtrim(rtrim(number_format($coupon->value, 2), '0'), '.').'% off' : 'SAR '.number_format($coupon->value, 0).' off' }}</td>
+                            <td class="num">{{ (float) $coupon->min_order > 0 ? 'SAR '.number_format($coupon->min_order, 0) : '—' }}</td>
                             <td class="num">{{ $coupon->used_count }}<span class="text-muted">{{ $coupon->max_uses ? ' / '.$coupon->max_uses : '' }}</span></td>
                             <td class="text-nowrap">{{ $coupon->expires_at ? $coupon->expires_at->format('M d, Y') : '—' }}</td>
                             <td><x-status-pill :status="$st" :label="$lbl" /></td>

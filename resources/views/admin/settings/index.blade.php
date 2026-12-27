@@ -31,14 +31,14 @@
                         <div class="col-md-4">
                             <label class="form-label" for="shipping_fee">Flat shipping fee <span class="req">*</span></label>
                             <div class="input-group">
-                                <span class="input-group-text">Rs.</span>
+                                <span class="input-group-text">SAR</span>
                                 <input type="number" step="0.01" min="0" name="shipping_fee" id="shipping_fee" class="form-control num @error('shipping_fee') is-invalid @enderror" value="{{ old('shipping_fee', $settings['shipping_fee'] ?? 0) }}" required>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label" for="free_shipping_over">Free shipping over</label>
                             <div class="input-group">
-                                <span class="input-group-text">Rs.</span>
+                                <span class="input-group-text">SAR</span>
                                 <input type="number" step="1" min="0" name="free_shipping_over" id="free_shipping_over" class="form-control num @error('free_shipping_over') is-invalid @enderror" value="{{ old('free_shipping_over', $settings['free_shipping_over'] ?? 5000) }}" placeholder="0 = disabled">
                             </div>
                         </div>

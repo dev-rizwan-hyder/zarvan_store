@@ -16,9 +16,9 @@
     <div class="container pdp">
         <div class="row g-4 g-lg-5">
             {{-- Gallery --}}
-            <div class="col-lg-7">
+            <div class="col-lg-6">
                 <div class="pdp-gallery">
-                    <div class="media">
+                    <div class="media border rounded bg-light">
                         @if($gallery->isNotEmpty())
                             <img src="{{ \App\Support\Media::url($gallery->first()) }}" id="mainImage" alt="{{ $product->name }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
                         @endif
@@ -26,12 +26,12 @@
                         @if(! $inStock)
                             <div class="tags position-absolute top-0 start-0 m-3" style="z-index:2"><span class="tag tag-soldout">Out of stock</span></div>
                         @elseif($product->isOnSale())
-                            <div class="tags position-absolute top-0 start-0 m-3" style="z-index:2"><span class="tag tag-sale">Sale</span></div>
+                            <div class="tags position-absolute top-0 start-0 m-3" style="z-index:2"><span class="tag tag-sale">-{{ $savePct }}%</span></div>
                         @endif
                     </div>
 
                     @if($gallery->count() > 1)
-                        <div class="thumbs" role="list" aria-label="Product images">
+                        <div class="thumbs mt-3" role="list" aria-label="Product images">
                             @foreach($gallery as $path)
                                 <button type="button" class="thumb {{ $loop->first ? 'active' : '' }}" data-src="{{ \App\Support\Media::url($path) }}" aria-label="Show image {{ $loop->iteration }}" role="listitem">
                                     <img src="{{ \App\Support\Media::url($path) }}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
@@ -43,8 +43,8 @@
             </div>
 
             {{-- Buy box --}}
-            <div class="col-lg-5">
-                <div class="buybox">
+            <div class="col-lg-6">
+                <div class="buybox bg-white border rounded p-4">
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb">
                             <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
@@ -63,9 +63,9 @@
                     @endif
 
                     <div class="price-row">
-                        <span class="now {{ $product->isOnSale() ? 'on-sale' : '' }}">Rs. {{ number_format($product->effective_price, 0) }}</span>
+                        <span class="now {{ $product->isOnSale() ? 'on-sale' : '' }}">SAR {{ number_format($product->effective_price, 0) }}</span>
                         @if($product->isOnSale())
-                            <span class="was"><span class="visually-hidden">Was </span>Rs. {{ number_format($product->price, 0) }}</span>
+                            <span class="was"><span class="visually-hidden">Was </span>SAR {{ number_format($product->price, 0) }}</span>
                             @if($savePct > 0)<span class="save">Save {{ $savePct }}%</span>@endif
                         @endif
                     </div>
@@ -105,14 +105,15 @@
                             </div>
                         @endforeach
 
-                        <div class="buy-actions">
+                        <div class="buy-actions flex-wrap">
                             <div class="qty-stepper" data-qty>
                                 <button type="button" data-step="-1" aria-label="Decrease quantity"><i class="bi bi-dash"></i></button>
                                 <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ max(1, $product->stock) }}" inputmode="numeric" aria-label="Quantity" @disabled(! $inStock)>
                                 <button type="button" data-step="1" aria-label="Increase quantity"><i class="bi bi-plus"></i></button>
                             </div>
                             @if($inStock)
-                                <button class="btn btn-primary" type="submit">Add to Cart</button>
+                                <button class="btn btn-primary" type="submit"><i class="bi bi-bag-plus me-2"></i>Add to Cart</button>
+                                <button class="btn btn-outline-primary" type="submit" name="buy_now" value="1">Buy Now</button>
                             @else
                                 <button class="btn btn-primary" type="button" disabled>Out of Stock</button>
                             @endif
@@ -120,35 +121,55 @@
                     </form>
 
                     <ul class="pdp-perks">
-                        <li><i class="bi bi-truck"></i>{{ $shippingFee > 0 ? 'Flat-rate shipping Rs. '.number_format($shippingFee, 0) : 'Free shipping' }}</li>
-                        <li><i class="bi bi-cash-stack"></i>Cash on delivery</li>
+                        <li><i class="bi bi-truck"></i>{{ $shippingFee > 0 ? 'Flat-rate shipping SAR '.number_format($shippingFee, 0).' (Free over SAR 5,000)' : 'Free shipping' }}</li>
+                        <li><i class="bi bi-cash-stack"></i>Cash on delivery available nationwide</li>
+                        <li><i class="bi bi-shield-check"></i>7-day quality &amp; replacement guarantee</li>
                     </ul>
-
-                    <div class="pdp-meta">
-                        @if($product->description)
-                            <details open>
-                                <summary>Description <i class="bi bi-chevron-down"></i></summary>
-                                <div class="body">{{ $product->description }}</div>
-                            </details>
-                        @endif
-                        @if(count($options))
-                            <details>
-                                <summary>Specifications <i class="bi bi-chevron-down"></i></summary>
-                                <div class="body" style="white-space: normal;">
-                                    <dl class="kv">
-                                        @foreach($options as $optionName => $optionValues)
-                                            <div>
-                                                <dt>{{ $optionName }}</dt>
-                                                <dd>{{ is_array($optionValues) ? implode(', ', $optionValues) : $optionValues }}</dd>
-                                            </div>
-                                        @endforeach
-                                    </dl>
-                                </div>
-                            </details>
-                        @endif
-                    </div>
                 </div>
             </div>
         </div>
+
+        {{-- Tabbed Description / Specifications / Shipping --}}
+        <div class="mt-5 bg-white border rounded p-4">
+            <div class="pdp-tabs-nav" role="tablist">
+                <button type="button" class="active" data-pdp-tab="desc" role="tab" aria-selected="true">Description</button>
+                @if(count($options))
+                    <button type="button" data-pdp-tab="specs" role="tab" aria-selected="false">Specifications</button>
+                @endif
+                <button type="button" data-pdp-tab="ship" role="tab" aria-selected="false">Shipping &amp; Returns</button>
+            </div>
+            <div data-pdp-pane="desc" class="text-secondary" style="line-height:1.7;">
+                {{ $product->description ?: 'Crafted for everyday performance and reliability.' }}
+            </div>
+            @if(count($options))
+                <div data-pdp-pane="specs" class="d-none">
+                    <dl class="kv">
+                        @foreach($options as $optionName => $optionValues)
+                            <div>
+                                <dt>{{ $optionName }}</dt>
+                                <dd>{{ is_array($optionValues) ? implode(', ', $optionValues) : $optionValues }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </div>
+            @endif
+            <div data-pdp-pane="ship" class="d-none text-secondary" style="line-height:1.7;">
+                Express nationwide delivery across Pakistan. Orders over SAR 5,000 ship free; otherwise a flat SAR {{ number_format($shippingFee, 0) }} shipping fee applies. Cash on delivery is available at checkout.
+            </div>
+        </div>
+
+        @if(isset($related) && $related->isNotEmpty())
+            <section class="mt-5 pt-4 border-top">
+                <div class="techo-sec-head">
+                    <h2>Related Products</h2>
+                    <a href="{{ route('shop') }}" class="text-primary fw-semibold small">View All <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="row row-cols-2 row-cols-md-4 g-3">
+                    @foreach($related as $relProduct)
+                        <div class="col">@include('storefront.partials.product-card', ['product' => $relProduct])</div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     </div>
 </x-layout>

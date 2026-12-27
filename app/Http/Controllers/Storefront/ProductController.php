@@ -12,6 +12,24 @@ class ProductController extends Controller
     {
         $product = Product::active()->with(['category', 'images'])->where('slug', $slug)->firstOrFail();
 
-        return view('storefront.product', compact('product'));
+        $related = Product::active()
+            ->with(['category', 'images'])
+            ->where('id', '!=', $product->id)
+            ->when($product->category_id, fn ($q) => $q->where('category_id', $product->category_id))
+            ->take(4)
+            ->get();
+
+        if ($related->count() < 4) {
+            $more = Product::active()
+                ->with(['category', 'images'])
+                ->where('id', '!=', $product->id)
+                ->whereNotIn('id', $related->pluck('id'))
+                ->latest()
+                ->take(4 - $related->count())
+                ->get();
+            $related = $related->concat($more);
+        }
+
+        return view('storefront.product', compact('product', 'related'));
     }
 }

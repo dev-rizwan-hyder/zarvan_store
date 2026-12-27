@@ -1,0 +1,388 @@
+/* ==========================================================================
+   ZARVAN 3D Spatial Theme Layer
+   Uncovers the fixed #zarvan-spatial-bg WebGL canvas across ALL sections,
+   enforces true preserve-3d Z-depth, obsidian glassmorphic cards,
+   sculptural offset product grid, and editorial typography scale.
+   ========================================================================== */
+
+:root {
+    --perspective: 1200px;
+    --glass-border: rgba(212, 175, 55, 0.22);
+    --surface-blur: blur(24px) saturate(140%);
+    --depth-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(212, 175, 55, 0.35);
+    --c-bg: #0A0A0B;
+    --c-ink: #EAE4DC;
+    --c-muted: rgba(234, 228, 220, 0.64);
+    --c-line: rgba(212, 175, 55, 0.16);
+}
+
+/* 1. Uncover Fixed 3D WebGL Canvas Everywhere */
+html, body {
+    background: #0A0A0B !important;
+    color: #EAE4DC;
+}
+#zarvan-spatial-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+#zarvan-spatial-bg canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+#zarvan-page-shell {
+    position: relative;
+    z-index: 1;
+    background: transparent !important;
+    transition: transform .42s cubic-bezier(.22, 1, .36, 1), filter .42s ease;
+    transform-origin: center top;
+}
+#zarvan-page-shell.is-drawer-open {
+    transform: scale(0.97);
+    filter: blur(4px) brightness(0.85);
+}
+
+/* Make all page sections transparent/translucent so the 3D scene shines through */
+.cinema-hero,
+.section-ivory,
+.section-white,
+.section-stone,
+.craft-split,
+.voices-band,
+.pillars-band,
+.split-lookbook,
+.trust,
+.site-footer,
+.collection-banner {
+    background: transparent !important;
+}
+.cinema-hero-bg img {
+    opacity: 0.28;
+    mix-blend-mode: luminosity;
+}
+.cinema-hero-vignette {
+    background: radial-gradient(circle at 60% 42%, rgba(10, 10, 11, 0.08) 0%, rgba(10, 10, 11, 0.68) 85%) !important;
+}
+.zarvan-hero-canvas { display: none !important; } /* Unified into #zarvan-spatial-bg */
+
+/* Translucent section vignettes */
+.section-ivory,
+.section-stone {
+    background: radial-gradient(circle at 50% 0%, rgba(28, 27, 26, 0.34), rgba(10, 10, 11, 0.48)) !important;
+    border-top: 1px solid rgba(212, 175, 55, 0.14);
+}
+.section-head--flagship {
+    border-bottom-color: rgba(212, 175, 55, 0.2) !important;
+}
+.section-head--flagship h2 { color: #FFFFFF !important; }
+.section-sub { color: rgba(234, 228, 220, 0.66) !important; }
+
+/* 2. Editorial Display Typography Scale + Layered Watermarks */
+.cinema-hero-center h1 {
+    font-family: var(--f-display);
+    font-size: clamp(3.5rem, 9vw, 8.5rem) !important;
+    line-height: 0.9 !important;
+    letter-spacing: -0.025em !important;
+}
+.section-layered {
+    position: relative;
+    overflow: hidden;
+}
+.section-bg-title {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(4.5rem, 15vw, 13rem);
+    line-height: 0.85;
+    letter-spacing: 0.06em;
+    color: rgba(212, 175, 55, 0.045);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+}
+.section-layered .container {
+    position: relative;
+    z-index: 2;
+}
+
+/* Marquee 3D Velocity Skew */
+.brand-marquee {
+    background: rgba(14, 14, 16, 0.72) !important;
+    backdrop-filter: var(--surface-blur);
+    -webkit-backdrop-filter: var(--surface-blur);
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+    transition: transform .18s ease-out;
+    will-change: transform;
+}
+
+/* 3. True preserve-3d Z-Depth on Bento & Product Cards + Specular Sweep */
+.bento-tile,
+.product-card--flagship,
+.craft-frame {
+    transform-style: preserve-3d !important;
+    perspective: var(--perspective);
+    border: 1px solid var(--glass-border) !important;
+    box-shadow: var(--depth-shadow);
+}
+.bento-tile {
+    background: rgba(20, 19, 18, 0.65) !important;
+    backdrop-filter: var(--surface-blur);
+}
+.bento-tile::before,
+.product-card--flagship::before,
+.pdp-gallery .media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(212, 175, 55, 0.28), transparent 60%);
+    opacity: 0;
+    transition: opacity .28s ease;
+    pointer-events: none;
+}
+.bento-tile:hover::before,
+.product-card--flagship:hover::before,
+.pdp-gallery .media:hover::after {
+    opacity: 1;
+}
+.bento-tile .bento-index {
+    transform: translateZ(35px);
+    transition: transform .3s ease;
+}
+.bento-tile .bento-content {
+    transform: translateZ(24px);
+    transition: transform .3s ease;
+}
+.bento-tile:hover .bento-content {
+    transform: translateZ(50px);
+}
+
+/* Product Cards: Dark Obsidian Glass + Sculptural Offset Grid */
+.product-card--flagship {
+    position: relative;
+    background: rgba(20, 19, 18, 0.72) !important;
+    backdrop-filter: var(--surface-blur);
+    -webkit-backdrop-filter: var(--surface-blur);
+    padding: 12px !important;
+    border-radius: 10px !important;
+}
+.product-card--flagship .title,
+.product-card--flagship .title a,
+.product-card--flagship .price-row .now {
+    color: #FFFFFF !important;
+}
+.product-card--flagship .price-row .now.on-sale { color: #F87171 !important; }
+.product-card--flagship .price-row .was { color: rgba(234, 228, 220, 0.5) !important; }
+.product-card--flagship .tags,
+.product-card--flagship .quick-view-btn,
+.product-card--flagship .quick-add--glass {
+    transform: translateZ(35px);
+    transition: transform .28s ease, opacity .22s ease;
+}
+.product-card--flagship .info {
+    transform: translateZ(20px);
+    transition: transform .28s ease;
+}
+.product-card--flagship:hover .info {
+    transform: translateZ(32px);
+}
+.product-card--flagship:hover .quick-add--glass {
+    transform: translateZ(50px);
+}
+.product-media-wrap .media-alt {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .35s ease, transform .45s ease;
+    z-index: 1;
+}
+.product-card--flagship:hover .product-media-wrap.has-alt .media-alt {
+    opacity: 1;
+    transform: scale(1.04);
+}
+
+/* Break the Boxy 4-Column Grid on Desktop */
+@media (min-width: 992px) {
+    .product-grid > .col:nth-child(even) {
+        margin-top: 48px;
+    }
+}
+
+/* Craftsmanship Split */
+.craft-split { padding: 104px 0; border-top: 1px solid var(--glass-border); }
+.craft-sticky { position: sticky; top: 112px; }
+.craft-sticky .eyebrow { color: #D4AF37; letter-spacing: 0.18em; }
+.craft-sticky h2 {
+    font-family: var(--f-display);
+    font-size: clamp(2.4rem, 4.2vw, 3.6rem);
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 12px 0 18px;
+}
+.craft-sticky p { color: rgba(234, 228, 220, 0.74); max-width: 440px; line-height: 1.7; }
+.craft-specs { margin-top: 28px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 440px; }
+.craft-spec {
+    padding: 16px;
+    background: rgba(28, 27, 26, 0.72);
+    backdrop-filter: var(--surface-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    box-shadow: var(--depth-shadow);
+}
+.craft-spec strong { display: block; font-family: var(--f-display); font-size: 1.35rem; color: #D4AF37; }
+.craft-spec span { font-size: 12px; color: rgba(234, 228, 220, 0.65); }
+.craft-frames { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; perspective: var(--perspective); }
+.craft-frame { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 5; background: #1C1B1A; }
+.craft-frame img { width: 100%; height: 100%; object-fit: cover; }
+.craft-frame-cap {
+    position: absolute; left: 14px; right: 14px; bottom: 14px; padding: 10px 14px;
+    background: rgba(10, 10, 11, 0.78);
+    backdrop-filter: var(--surface-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px; font-size: 12px; color: #EAE4DC;
+    transform: translateZ(35px);
+}
+@media (max-width: 991.98px) {
+    .craft-split { padding: 64px 0; }
+    .craft-sticky { position: static; margin-bottom: 36px; }
+}
+
+/* Voices / Testimonials Obsidian Glass Cards */
+.voices-band { padding: 88px 0; border-top: 1px solid var(--glass-border); }
+.voices-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.voice-card {
+    background: rgba(28, 27, 26, 0.74);
+    backdrop-filter: var(--surface-blur);
+    -webkit-backdrop-filter: var(--surface-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 28px;
+    box-shadow: var(--depth-shadow);
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform .28s ease, border-color .28s ease;
+}
+.voice-card:nth-child(2) { transform: translateY(-14px); }
+.voice-card:hover { transform: translateY(-8px); border-color: #D4AF37; }
+.voice-quote { font-size: 15px; line-height: 1.65; color: #EAE4DC; margin: 0 0 22px; }
+.voice-author {
+    padding-top: 14px; border-top: 1px solid rgba(212, 175, 55, 0.22);
+    display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;
+}
+.voice-author strong { color: #FFFFFF; font-weight: 600; }
+.voice-author span { color: #D4AF37; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+@media (max-width: 991.98px) {
+    .voices-grid { grid-template-columns: 1fr; }
+    .voice-card:nth-child(2) { transform: none; }
+}
+
+/* Shop / Category Collection Banner & Glass Toolbar */
+.collection-banner {
+    padding: 56px 0 40px;
+    border-bottom: 1px solid var(--glass-border);
+}
+.collection-banner h1 { font-family: var(--f-display); font-size: clamp(2.2rem, 4.5vw, 3.4rem); font-weight: 700; color: #FFFFFF; }
+.collection-count-pill {
+    display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px;
+    background: rgba(212, 175, 55, 0.14); border: 1px solid var(--glass-border);
+    color: #D4AF37; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.toolbar-glass, .filters-sticky {
+    background: rgba(20, 19, 18, 0.72);
+    backdrop-filter: var(--surface-blur);
+    -webkit-backdrop-filter: var(--surface-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: var(--depth-shadow);
+    color: #EAE4DC;
+}
+.filters-sticky .filter-title, .cat-tree a { color: #EAE4DC !important; }
+.cat-tree ul a { color: rgba(234, 228, 220, 0.65) !important; }
+.toolbar-glass .count, .toolbar-glass label { color: rgba(234, 228, 220, 0.75) !important; }
+.toolbar-glass .count strong { color: #FFFFFF !important; }
+
+/* PDP 3D Stage, Glass Buy Box, & Cart Drawer Depth */
+.pdp-gallery .media {
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--depth-shadow);
+}
+.thumbs-dock, .buybox-glass, .summary {
+    background: rgba(20, 19, 18, 0.78) !important;
+    backdrop-filter: var(--surface-blur);
+    -webkit-backdrop-filter: var(--surface-blur);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 10px;
+    box-shadow: var(--depth-shadow);
+    color: #EAE4DC;
+}
+.thumbs-dock { padding: 10px; margin-top: 12px; }
+.buybox-glass { padding: 28px; }
+.buybox-glass h1, .buybox-glass .now, .summary h2, .summary .val, .summary .n, .cart-item .name, .cart-item .line-total, .page-head h1 {
+    color: #FFFFFF !important;
+}
+.pdp-meta summary { color: #FFFFFF; }
+.pdp-meta .body { color: rgba(234, 228, 220, 0.75); }
+.pdp-meta summary .plus-icon { color: #D4AF37; transition: transform .25s ease; }
+.pdp-meta details[open] summary .plus-icon { transform: rotate(45deg); }
+
+.cart-drawer {
+    background: rgba(14, 14, 16, 0.88) !important;
+    backdrop-filter: var(--surface-blur);
+    -webkit-backdrop-filter: var(--surface-blur);
+    border-left: 1px solid var(--glass-border) !important;
+    color: #EAE4DC;
+    box-shadow: var(--depth-shadow);
+}
+.cart-drawer .offcanvas-title, .cart-drawer .drawer-name, .cart-drawer .drawer-sub { color: #FFFFFF; }
+.cart-drawer .btn-close { filter: invert(1); }
+.ship-progress-box {
+    padding: 12px 14px; background: rgba(28, 27, 26, 0.8);
+    border: 1px solid var(--glass-border); border-radius: 6px; margin-bottom: 14px;
+}
+.ship-progress-text { font-size: 12px; color: #EAE4DC; margin-bottom: 8px; }
+.ship-progress-track { height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; }
+.ship-progress-fill { height: 100%; background: linear-gradient(90deg, #C9A96E, #D4AF37); border-radius: 999px; transition: width .4s ease; }
+
+/* Related Products Snap Carousel */
+.related-band { margin-top: 72px; padding-top: 48px; border-top: 1px solid var(--glass-border); }
+.related-rail {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 24%);
+    gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px;
+}
+.related-rail > * { scroll-snap-align: start; }
+@media (max-width: 767.98px) { .related-rail { grid-auto-columns: 72%; } }
+
+/* Filter Tabs & Pill Buttons on Dark Obsidian */
+.filter-tab { color: rgba(234, 228, 220, 0.72) !important; border-color: var(--glass-border) !important; }
+.filter-tab:hover { color: #FFFFFF !important; border-color: #D4AF37 !important; }
+.filter-tab.active { background: #D4AF37 !important; border-color: #D4AF37 !important; color: #0A0A0B !important; }
+.btn-outline-pill { background: rgba(20, 19, 18, 0.72) !important; border-color: var(--glass-border) !important; color: #FFFFFF !important; }
+.btn-outline-pill:hover { background: #D4AF37 !important; border-color: #D4AF37 !important; color: #0A0A0B !important; }
+
+/* Inner-Page Light Header Override -> Dark Glass Header */
+.site-header {
+    background: rgba(10, 10, 11, 0.72) !important;
+    border-bottom-color: var(--glass-border) !important;
+}
+.site-header .wordmark, .site-header .main-nav a, .site-header .icon-btn { color: #FFFFFF !important; }
+.site-header .main-nav a:hover, .site-header .main-nav a.active { color: #D4AF37 !important; }
+.site-header .lang-switch {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: var(--glass-border) !important;
+    color: rgba(255, 255, 255, 0.55) !important;
+}
+.site-header .lang-switch button { color: rgba(255, 255, 255, 0.72) !important; }
+.site-header .lang-switch button.active { color: #D4AF37 !important; }
+.trust-item strong { color: #FFFFFF; }
+.trust-item .bi { color: #D4AF37; }
+.footer-watermark { color: rgba(212, 175, 55, 0.06) !important; transition: transform .2s ease-out; will-change: transform; }

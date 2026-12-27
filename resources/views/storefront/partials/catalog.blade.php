@@ -32,16 +32,16 @@
     $chips = [];
     if ($activeCategory) $chips[] = ['label' => $activeCategory->name, 'url' => $without(['category'])];
     if ($request->filled('search')) $chips[] = ['label' => '“'.$request->input('search').'”', 'url' => $without(['search'])];
-    if ($request->filled('min_price')) $chips[] = ['label' => 'Min Rs. '.number_format((float) $request->input('min_price'), 0), 'url' => $without(['min_price'])];
-    if ($request->filled('max_price')) $chips[] = ['label' => 'Max Rs. '.number_format((float) $request->input('max_price'), 0), 'url' => $without(['max_price'])];
+    if ($request->filled('min_price')) $chips[] = ['label' => 'Min SAR '.number_format((float) $request->input('min_price'), 0), 'url' => $without(['min_price'])];
+    if ($request->filled('max_price')) $chips[] = ['label' => 'Max SAR '.number_format((float) $request->input('max_price'), 0), 'url' => $without(['max_price'])];
 
     $title = $isCategory ? $category->name : ($activeCategory->name ?? ($request->filled('search') ? 'Search results' : 'All Products'));
     $action = $isCategory ? route('category', $category->slug) : route('shop');
     $sort = $request->input('sort', 'newest');
 @endphp
 
-<div class="container">
-    <div class="page-head">
+<div class="bg-light border-bottom py-4 mb-4">
+    <div class="container">
         <nav aria-label="breadcrumb" class="mb-2">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
@@ -57,8 +57,14 @@
                 @endif
             </ol>
         </nav>
-        <h1>{{ $title }}</h1>
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+            <h1 class="h2 fw-bold mb-0">{{ $title }}</h1>
+            <span class="badge bg-white text-dark border num px-3 py-2">{{ $products->total() }} {{ \Illuminate\Support\Str::plural('product', $products->total()) }}</span>
+        </div>
     </div>
+</div>
+
+<div class="container">
 
     <div class="row catalog-layout">
         {{-- Filters: static sidebar on desktop, offcanvas on mobile --}}
@@ -113,12 +119,12 @@
                             <div class="filter-title">Price</div>
                             <div class="price-inputs mb-3">
                                 <div class="input-group input-group-sm">
-                                    <span class="input-group-text">Rs.</span>
+                                    <span class="input-group-text">SAR</span>
                                     <input type="number" name="min_price" min="0" step="1" class="form-control" value="{{ $request->input('min_price') }}" placeholder="Min" aria-label="Minimum price">
                                 </div>
                                 <span class="sep">–</span>
                                 <div class="input-group input-group-sm">
-                                    <span class="input-group-text">Rs.</span>
+                                    <span class="input-group-text">SAR</span>
                                     <input type="number" name="max_price" min="0" step="1" class="form-control" value="{{ $request->input('max_price') }}" placeholder="Max" aria-label="Maximum price">
                                 </div>
                             </div>
@@ -130,7 +136,7 @@
         </aside>
 
         <div class="col-lg-9">
-            <div class="toolbar">
+            <div class="toolbar bg-white border rounded p-3 mb-4">
                 <div class="d-flex align-items-center gap-3">
                     <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#filters" aria-controls="filters">
                         <i class="bi bi-sliders2 me-1"></i> Filters{{ $chips ? ' ('.count($chips).')' : '' }}

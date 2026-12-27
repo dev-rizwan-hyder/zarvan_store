@@ -47,7 +47,7 @@
                                 <x-status-pill :status="$order->payment_status" />
                                 <div class="sub mt-1">{{ $order->payment_method === 'cod' ? 'COD' : 'Bank transfer' }}</div>
                             </td>
-                            <td class="num fw-medium">Rs. {{ number_format($order->total, 0) }}</td>
+                            <td class="num fw-medium">SAR {{ number_format($order->total, 0) }}</td>
                             <td class="text-end"><a href="{{ route('admin.orders.show', $order) }}" class="btn btn-outline-secondary btn-sm">View</a></td>
                         </tr>
                     @empty

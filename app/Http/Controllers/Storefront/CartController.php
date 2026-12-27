@@ -104,6 +104,10 @@ class CartController extends Controller
 
         session(['cart' => $cart]);
 
+        if ($request->boolean('buy_now')) {
+            return redirect()->route('checkout');
+        }
+
         return back()->with('success', $product->name.' added to cart.');
     }
 
@@ -156,7 +160,7 @@ class CartController extends Controller
         $subtotal = $this->cartSubtotal($cart);
 
         if ($subtotal < (float) $coupon->min_order) {
-            return back()->with('error', 'Minimum order of Rs. '.number_format($coupon->min_order, 0).' required for this coupon.');
+            return back()->with('error', 'Minimum order of SAR '.number_format($coupon->min_order, 0).' required for this coupon.');
         }
 
         session(['coupon_code' => $coupon->code]);

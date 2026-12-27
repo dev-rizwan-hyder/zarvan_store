@@ -19,30 +19,30 @@
                             <div class="opts">{{ collect($opts)->map(fn ($v, $k) => $k.': '.(is_array($v) ? implode(', ', $v) : $v))->implode(' / ') }}</div>
                         @endif
                     </td>
-                    <td class="text-end">Rs. {{ number_format($item->unit_price, 0) }}</td>
+                    <td class="text-end">SAR {{ number_format($item->unit_price, 0) }}</td>
                     <td class="text-center">{{ $item->quantity }}</td>
-                    <td class="text-end">Rs. {{ number_format($item->line_total, 0) }}</td>
+                    <td class="text-end">SAR {{ number_format($item->line_total, 0) }}</td>
                 </tr>
             @endforeach
         </tbody>
         <tfoot>
             <tr>
                 <td colspan="3" class="text-end text-muted">Subtotal</td>
-                <td class="text-end">Rs. {{ number_format($order->subtotal, 0) }}</td>
+                <td class="text-end">SAR {{ number_format($order->subtotal, 0) }}</td>
             </tr>
             @if((float) $order->discount > 0)
                 <tr>
                     <td colspan="3" class="text-end text-muted">Discount</td>
-                    <td class="text-end text-success">−Rs. {{ number_format($order->discount, 0) }}</td>
+                    <td class="text-end text-success">−SAR {{ number_format($order->discount, 0) }}</td>
                 </tr>
             @endif
             <tr>
                 <td colspan="3" class="text-end text-muted">Shipping</td>
-                <td class="text-end">Rs. {{ number_format($order->shipping_fee, 0) }}</td>
+                <td class="text-end">SAR {{ number_format($order->shipping_fee, 0) }}</td>
             </tr>
             <tr>
                 <td colspan="3" class="text-end fw-semibold">Total</td>
-                <td class="text-end fw-semibold">Rs. {{ number_format($order->total, 0) }}</td>
+                <td class="text-end fw-semibold">SAR {{ number_format($order->total, 0) }}</td>
             </tr>
         </tfoot>
     </table>

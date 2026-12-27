@@ -42,7 +42,7 @@ class DatabaseSeeder extends Seeder
         // Store settings
         StoreSetting::insert([
             ['key' => 'store_name', 'value' => 'ZARVAN'],
-            ['key' => 'currency_symbol', 'value' => 'Rs.'],
+            ['key' => 'currency_symbol', 'value' => 'SAR'],
             ['key' => 'shipping_fee', 'value' => '250'],
             ['key' => 'free_shipping_over', 'value' => '5000'],
             ['key' => 'contact_email', 'value' => 'support@zarvan.com'],

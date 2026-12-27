@@ -41,9 +41,9 @@
                                         <div class="opts">{{ collect($item['options'])->filter(fn ($v) => $v !== null && $v !== '')->map(fn ($v, $k) => $k.': '.(is_array($v) ? implode(', ', $v) : $v))->implode(' / ') }}</div>
                                     @endif
                                     <div class="unit">
-                                        Rs. {{ number_format($unit, 0) }}
+                                        SAR {{ number_format($unit, 0) }}
                                         @if(! empty($item['sale_price']))
-                                            <span class="text-decoration-line-through ms-1">Rs. {{ number_format($item['price'], 0) }}</span>
+                                            <span class="text-decoration-line-through ms-1">SAR {{ number_format($item['price'], 0) }}</span>
                                         @endif
                                     </div>
                                     <form action="{{ route('cart.remove', $key) }}" method="POST" class="mt-2">
@@ -63,7 +63,7 @@
                                         <noscript><button class="btn-text" type="submit">Update</button></noscript>
                                     </form>
                                 </div>
-                                <div class="line-total">Rs. {{ number_format($unit * $item['quantity'], 0) }}</div>
+                                <div class="line-total">SAR {{ number_format($unit * $item['quantity'], 0) }}</div>
                             </div>
                         @endforeach
                     </div>
@@ -80,11 +80,11 @@
                 <div class="col-lg-4">
                     <div class="summary summary-sticky">
                         <h2>Order Summary</h2>
-                        <div class="summary-row"><span>Subtotal</span><span class="val">Rs. {{ number_format($subtotal, 0) }}</span></div>
+                        <div class="summary-row"><span>Subtotal</span><span class="val">SAR {{ number_format($subtotal, 0) }}</span></div>
                         @if($discount > 0)
-                            <div class="summary-row discount"><span>Discount</span><span class="val">−Rs. {{ number_format($discount, 0) }}</span></div>
+                            <div class="summary-row discount"><span>Discount</span><span class="val">−SAR {{ number_format($discount, 0) }}</span></div>
                         @endif
-                        <div class="summary-row"><span>Shipping</span><span class="val">{{ $shippingFee > 0 ? 'Rs. '.number_format($shippingFee, 0) : 'Free' }}</span></div>
+                        <div class="summary-row"><span>Shipping</span><span class="val">{{ $shippingFee > 0 ? 'SAR '.number_format($shippingFee, 0) : 'Free' }}</span></div>
 
                         @if(! $coupon)
                             <form action="{{ route('cart.coupon.apply') }}" method="POST" class="coupon-form">
@@ -103,7 +103,7 @@
                             </div>
                         @endif
 
-                        <div class="summary-row total"><span>Total</span><span class="val">Rs. {{ number_format($total, 0) }}</span></div>
+                        <div class="summary-row total"><span>Total</span><span class="val">SAR {{ number_format($total, 0) }}</span></div>
 
                         <a href="{{ route('checkout') }}" class="btn btn-primary w-100 mt-3 py-3">@auth Checkout @else Sign in to Checkout @endauth</a>
                     </div>

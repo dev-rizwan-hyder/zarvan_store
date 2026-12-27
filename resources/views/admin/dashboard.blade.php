@@ -14,7 +14,7 @@
         <div class="col">
             <div class="stat">
                 <div class="stat-label">Revenue <i class="bi bi-cash-stack"></i></div>
-                <div class="stat-value">Rs. {{ number_format($totalRevenue, 0) }}</div>
+                <div class="stat-value">SAR {{ number_format($totalRevenue, 0) }}</div>
                 <div class="stat-foot">Paid orders</div>
             </div>
         </div>
@@ -76,7 +76,7 @@
                             <td class="text-nowrap">{{ $order->created_at->format('M d, Y') }}</td>
                             <td><x-status-pill :status="$order->order_status" /></td>
                             <td><x-status-pill :status="$order->payment_status" /></td>
-                            <td class="num">Rs. {{ number_format($order->total, 0) }}</td>
+                            <td class="num">SAR {{ number_format($order->total, 0) }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="6" class="table-empty">No orders yet.</td></tr>

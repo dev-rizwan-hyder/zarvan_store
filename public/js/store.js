@@ -36,7 +36,10 @@
         initNewsletterForm();
         initMagneticButtons();
         initGoogleTranslateSwitcher();
-        initGsapAnimations();
+        initCountdownTimer();
+        initTechoTabs();
+        initPdpTabs();
+        initWishlist();
     });
 
     /* ---- Product options (Size / Color …) ---- */
@@ -356,11 +359,9 @@
                 if (head) {
                     gsap.from(head, {
                         opacity: 0,
-                        y: 30,
-                        rotationX: 10,
-                        transformPerspective: 1000,
-                        duration: 0.65,
-                        ease: 'power2.out',
+                        y: 28,
+                        duration: 0.7,
+                        ease: 'power3.out',
                         clearProps: 'transform,opacity',
                         scrollTrigger: {
                             trigger: sec,
@@ -373,12 +374,10 @@
                 if (items.length) {
                     gsap.from(items, {
                         opacity: 0,
-                        y: 40,
-                        rotationX: 12,
-                        transformPerspective: 1000,
-                        duration: 0.7,
-                        stagger: 0.08,
-                        ease: 'power2.out',
+                        y: 28,
+                        duration: 0.72,
+                        stagger: 0.07,
+                        ease: 'power3.out',
                         clearProps: 'transform,opacity',
                         scrollTrigger: {
                             trigger: sec,
@@ -389,11 +388,9 @@
                 } else {
                     gsap.from(sec, {
                         opacity: 0,
-                        y: 40,
-                        rotationX: 12,
-                        transformPerspective: 1000,
-                        duration: 0.7,
-                        ease: 'power2.out',
+                        y: 28,
+                        duration: 0.72,
+                        ease: 'power3.out',
                         clearProps: 'transform,opacity',
                         scrollTrigger: {
                             trigger: sec,
@@ -401,6 +398,36 @@
                             once: true
                         }
                     });
+                }
+            });
+        }
+    }
+
+    /* ---- Velocity-Responsive Kinetic Marquee ---- */
+    function initKineticMarquee() {
+        var marquee = document.querySelector('.brand-marquee');
+        var track = marquee ? marquee.querySelector('.marquee-track') : null;
+        if (!marquee || !track || prefersReducedMotion()) return;
+
+        marquee.addEventListener('mouseenter', function () {
+            track.style.animationPlayState = 'paused';
+        });
+        marquee.addEventListener('mouseleave', function () {
+            track.style.animationPlayState = 'running';
+        });
+
+        if (typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined') {
+            var baseSpeed = 28;
+            var boostTimeout = null;
+            window.ScrollTrigger.create({
+                onUpdate: function (self) {
+                    var vel = Math.min(3.0, Math.abs(self.getVelocity()) / 900);
+                    var dur = Math.max(9, baseSpeed / (1 + vel));
+                    track.style.animationDuration = dur.toFixed(2) + 's';
+                    clearTimeout(boostTimeout);
+                    boostTimeout = setTimeout(function () {
+                        track.style.animationDuration = baseSpeed + 's';
+                    }, 180);
                 }
             });
         }
@@ -545,6 +572,85 @@
                 } else {
                     window.location.reload();
                 }
+            });
+        });
+    }
+
+    /* ---- Deals of the Day Countdown Timer ---- */
+    function initCountdownTimer() {
+        var box = document.querySelector('[data-countdown]');
+        if (!box) return;
+        var hEl = box.querySelector('[data-cd-h]');
+        var mEl = box.querySelector('[data-cd-m]');
+        var sEl = box.querySelector('[data-cd-s]');
+        var totalSeconds = 8 * 3600 + 45 * 60 + 30;
+
+        function render() {
+            var h = Math.floor(totalSeconds / 3600);
+            var m = Math.floor((totalSeconds % 3600) / 60);
+            var s = totalSeconds % 60;
+            if (hEl) hEl.textContent = String(h).padStart(2, '0');
+            if (mEl) mEl.textContent = String(m).padStart(2, '0');
+            if (sEl) sEl.textContent = String(s).padStart(2, '0');
+        }
+        render();
+        setInterval(function () {
+            totalSeconds = totalSeconds > 0 ? totalSeconds - 1 : 8 * 3600 + 45 * 60 + 30;
+            render();
+        }, 1000);
+    }
+
+    /* ---- Techo Homepage Product Tabs ---- */
+    function initTechoTabs() {
+        var tabs = document.querySelectorAll('[data-techo-tab]');
+        if (!tabs.length) return;
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                var target = tab.getAttribute('data-techo-tab');
+                tabs.forEach(function (t) {
+                    t.classList.remove('active');
+                    t.setAttribute('aria-selected', 'false');
+                });
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+                document.querySelectorAll('[data-techo-pane]').forEach(function (pane) {
+                    pane.classList.toggle('d-none', pane.getAttribute('data-techo-pane') !== target);
+                });
+            });
+        });
+    }
+
+    /* ---- PDP Description / Specs / Shipping Tabs ---- */
+    function initPdpTabs() {
+        var tabs = document.querySelectorAll('[data-pdp-tab]');
+        if (!tabs.length) return;
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                var target = tab.getAttribute('data-pdp-tab');
+                tabs.forEach(function (t) {
+                    t.classList.remove('active');
+                    t.setAttribute('aria-selected', 'false');
+                });
+                tab.classList.add('active');
+                tab.setAttribute('aria-selected', 'true');
+                document.querySelectorAll('[data-pdp-pane]').forEach(function (pane) {
+                    pane.classList.toggle('d-none', pane.getAttribute('data-pdp-pane') !== target);
+                });
+            });
+        });
+    }
+
+    /* ---- Client-Side Wishlist Counter ---- */
+    function initWishlist() {
+        var badge = document.getElementById('wishlistCount');
+        var count = parseInt(localStorage.getItem('zarvan_wishlist_count') || '0', 10);
+        if (badge) badge.textContent = count;
+        document.querySelectorAll('[data-wishlist-btn]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var active = btn.classList.toggle('text-danger');
+                count = Math.max(0, count + (active ? 1 : -1));
+                localStorage.setItem('zarvan_wishlist_count', String(count));
+                if (badge) badge.textContent = count;
             });
         });
     }

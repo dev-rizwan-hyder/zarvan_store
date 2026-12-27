@@ -90,19 +90,19 @@
                                         <div class="o">{{ collect($item['options'])->filter(fn ($v) => $v !== null && $v !== '')->map(fn ($v) => is_array($v) ? implode(', ', $v) : $v)->implode(' / ') }}</div>
                                     @endif
                                 </div>
-                                <div class="p">Rs. {{ number_format($unit * $item['quantity'], 0) }}</div>
+                                <div class="p">SAR {{ number_format($unit * $item['quantity'], 0) }}</div>
                             </li>
                         @endforeach
                     </ul>
 
-                    <div class="summary-row"><span>Subtotal</span><span class="val">Rs. {{ number_format($subtotal, 0) }}</span></div>
+                    <div class="summary-row"><span>Subtotal</span><span class="val">SAR {{ number_format($subtotal, 0) }}</span></div>
                     @if($discount > 0)
                         <div class="summary-row discount">
                             <span>Discount @if($coupon)<code class="ms-1 small text-muted">{{ $coupon->code }}</code>@endif</span>
-                            <span class="val">−Rs. {{ number_format($discount, 0) }}</span>
+                            <span class="val">−SAR {{ number_format($discount, 0) }}</span>
                         </div>
                     @endif
-                    <div class="summary-row"><span>Shipping</span><span class="val">{{ $shippingFee > 0 ? 'Rs. '.number_format($shippingFee, 0) : 'Free' }}</span></div>
+                    <div class="summary-row"><span>Shipping</span><span class="val">{{ $shippingFee > 0 ? 'SAR '.number_format($shippingFee, 0) : 'Free' }}</span></div>
 
                     @if(! $coupon)
                         <form action="{{ route('cart.coupon.apply') }}" method="POST" class="coupon-form">
@@ -114,7 +114,7 @@
                         @error('code')<div class="text-danger small mb-3" style="margin-top:-10px">{{ $message }}</div>@enderror
                     @endif
 
-                    <div class="summary-row total"><span>Total</span><span class="val">Rs. {{ number_format($total, 0) }}</span></div>
+                    <div class="summary-row total"><span>Total</span><span class="val">SAR {{ number_format($total, 0) }}</span></div>
                 </div>
             </div>
         </div>

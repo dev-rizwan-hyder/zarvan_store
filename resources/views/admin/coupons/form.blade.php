@@ -41,7 +41,7 @@
                         <div class="col-md-4">
                             <label class="form-label" for="min_order">Minimum order</label>
                             <div class="input-group">
-                                <span class="input-group-text">Rs.</span>
+                                <span class="input-group-text">SAR</span>
                                 <input type="number" step="0.01" min="0" name="min_order" id="min_order" class="form-control num @error('min_order') is-invalid @enderror" value="{{ old('min_order', $coupon?->min_order ?? 0) }}">
                             </div>
                         </div>

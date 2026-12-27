@@ -56,10 +56,10 @@
                             <td><code>{{ $product->sku }}</code></td>
                             <td class="num">
                                 @if($product->sale_price)
-                                    <div>Rs. {{ number_format($product->sale_price, 0) }}</div>
-                                    <div class="sub text-decoration-line-through">Rs. {{ number_format($product->price, 0) }}</div>
+                                    <div>SAR {{ number_format($product->sale_price, 0) }}</div>
+                                    <div class="sub text-decoration-line-through">SAR {{ number_format($product->price, 0) }}</div>
                                 @else
-                                    Rs. {{ number_format($product->price, 0) }}
+                                    SAR {{ number_format($product->price, 0) }}
                                 @endif
                             </td>
                             <td class="num">

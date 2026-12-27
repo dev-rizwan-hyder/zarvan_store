@@ -40,7 +40,7 @@
                             <td>{{ $customer->phone ?: '—' }}</td>
                             <td class="text-nowrap">{{ $customer->created_at->format('M d, Y') }}</td>
                             <td class="num">{{ number_format($customer->orders_count) }}</td>
-                            <td class="num fw-medium">Rs. {{ number_format((float) ($customer->orders_sum_total ?? 0), 0) }}</td>
+                            <td class="num fw-medium">SAR {{ number_format((float) ($customer->orders_sum_total ?? 0), 0) }}</td>
                             <td class="text-end">
                                 <a href="{{ route('admin.customers.show', $customer) }}" class="btn btn-outline-secondary btn-sm">View</a>
                             </td>

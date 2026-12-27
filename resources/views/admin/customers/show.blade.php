@@ -44,7 +44,7 @@
                                     <td>{{ $order->created_at->format('M d, Y') }}</td>
                                     <td><x-status-pill :status="$order->order_status" /></td>
                                     <td><x-status-pill :status="$order->payment_status" /></td>
-                                    <td class="num">Rs. {{ number_format($order->total, 0) }}</td>
+                                    <td class="num">SAR {{ number_format($order->total, 0) }}</td>
                                 </tr>
                             @empty
                                 <tr><td colspan="5" class="table-empty">No orders placed yet.</td></tr>

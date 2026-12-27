@@ -29,7 +29,7 @@
                                     <td>{{ $order->created_at->format('M d, Y') }}</td>
                                     <td><x-status-pill :status="$order->order_status" /></td>
                                     <td><x-status-pill :status="$order->payment_status" /></td>
-                                    <td class="text-end">Rs. {{ number_format($order->total, 0) }}</td>
+                                    <td class="text-end">SAR {{ number_format($order->total, 0) }}</td>
                                     <td class="text-end"><a href="{{ route('account.order.show', $order) }}" class="btn btn-outline-secondary btn-sm">View</a></td>
                                 </tr>
                             @endforeach
