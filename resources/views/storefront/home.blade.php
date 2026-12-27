@@ -174,7 +174,7 @@
                 <div class="pillar-item" data-reveal-item>
                     <span class="pillar-num">03 / ASSURANCE</span>
                     <h3>Cash on Delivery</h3>
-                    <p>Pay seamlessly at your doorstep or via direct bank transfer with full support.</p>
+                    <p>Pay seamlessly in cash at your doorstep upon delivery with full support.</p>
                 </div>
             </div>
         </div>

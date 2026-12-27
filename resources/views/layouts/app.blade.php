@@ -246,7 +246,7 @@
                     <i class="bi bi-credit-card-2-front"></i>
                     <div>
                         <strong>Payment</strong>
-                        <span>Cash on delivery or bank transfer.</span>
+                        <span>Cash on delivery available.</span>
                     </div>
                 </div>
                 <div class="trust-item">
@@ -313,7 +313,7 @@
             </div>
             <div class="footer-base">
                 <span>&copy; {{ date('Y') }} {{ $storeName }}</span>
-                <span>Cash on delivery &middot; Bank transfer</span>
+                <span>Cash on delivery</span>
             </div>
             <div class="footer-watermark" aria-hidden="true">{{ $storeName }}</div>
         </div>

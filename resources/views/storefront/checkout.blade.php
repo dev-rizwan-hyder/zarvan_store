@@ -58,14 +58,9 @@
 
                     <section class="checkout-section">
                         <h2><span class="step-num">3</span> Payment</h2>
-                        @php $pm = old('payment_method', 'cod'); @endphp
                         <label class="pay-option" for="pm_cod">
-                            <input class="form-check-input" type="radio" name="payment_method" id="pm_cod" value="cod" @checked($pm === 'cod')>
+                            <input class="form-check-input" type="radio" name="payment_method" id="pm_cod" value="cod" checked>
                             <span><strong>Cash on delivery</strong><span>Pay in cash when your order arrives.</span></span>
-                        </label>
-                        <label class="pay-option" for="pm_bank">
-                            <input class="form-check-input" type="radio" name="payment_method" id="pm_bank" value="bank_transfer" @checked($pm === 'bank_transfer')>
-                            <span><strong>Bank transfer</strong><span>Pay directly into our bank account.</span></span>
                         </label>
                         @error('payment_method')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
                     </section>

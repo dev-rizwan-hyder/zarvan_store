@@ -121,7 +121,7 @@
 
                     <ul class="pdp-perks">
                         <li><i class="bi bi-truck"></i>{{ $shippingFee > 0 ? 'Flat-rate shipping Rs. '.number_format($shippingFee, 0) : 'Free shipping' }}</li>
-                        <li><i class="bi bi-cash-stack"></i>Pay on delivery or by bank transfer</li>
+                        <li><i class="bi bi-cash-stack"></i>Cash on delivery</li>
                     </ul>
 
                     <div class="pdp-meta">
