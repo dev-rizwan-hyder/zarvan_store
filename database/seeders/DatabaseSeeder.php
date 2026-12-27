@@ -44,9 +44,19 @@ class DatabaseSeeder extends Seeder
             ['key' => 'store_name', 'value' => 'ZARVAN'],
             ['key' => 'currency_symbol', 'value' => 'Rs.'],
             ['key' => 'shipping_fee', 'value' => '250'],
+            ['key' => 'free_shipping_over', 'value' => '5000'],
             ['key' => 'contact_email', 'value' => 'support@zarvan.com'],
             ['key' => 'contact_phone', 'value' => '555-0100'],
             ['key' => 'address', 'value' => '789 Store Blvd, Store City'],
+            ['key' => 'hero_eyebrow', 'value' => 'COLLECTION 2026'],
+            ['key' => 'hero_title', 'value' => 'Objects of Modern Form.'],
+            ['key' => 'hero_subtitle', 'value' => 'Architectural essentials across tech, apparel, and living.'],
+            ['key' => 'hero_cta', 'value' => 'Explore Collection'],
+            ['key' => 'marquee_text', 'value' => 'ZARVAN • MULTI-CATEGORY FLAGSHIP • EXPRESS SHIPPING • NEW ARRIVALS • USE CODE WELCOME10 •'],
+            ['key' => 'promo_eyebrow', 'value' => 'Private Invitation'],
+            ['key' => 'promo_title', 'value' => 'Ten percent off your first order.'],
+            ['key' => 'promo_subtitle', 'value' => 'Experience the flagship collection across electronics, tailored apparel, and architectural homeware.'],
+            ['key' => 'promo_code', 'value' => 'WELCOME10'],
         ]);
 
         // Categories

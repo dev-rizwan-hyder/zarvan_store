@@ -9,9 +9,29 @@ use Illuminate\Support\Str;
 
 class CartController extends Controller
 {
+    private function cartSubtotal(array $cart): float
+    {
+        return array_sum(array_map(
+            fn ($item) => (float) ($item['sale_price'] ?? $item['price']) * (int) $item['quantity'],
+            $cart
+        ));
+    }
+
+    private function productQtyInCart(array $cart, int $productId, ?string $excludeKey = null): int
+    {
+        $qty = 0;
+        foreach ($cart as $k => $item) {
+            if ($k !== $excludeKey && (int) ($item['product_id'] ?? 0) === $productId) {
+                $qty += (int) ($item['quantity'] ?? 0);
+            }
+        }
+        return $qty;
+    }
+
     public function index()
     {
         $cart = session('cart', []);
+        $subtotal = $this->cartSubtotal($cart);
         $couponCode = session('coupon_code');
         $coupon = null;
         $discount = 0;
@@ -19,7 +39,6 @@ class CartController extends Controller
         if ($couponCode) {
             $coupon = Coupon::where('code', $couponCode)->first();
             if ($coupon && $coupon->isValid()) {
-                $subtotal = array_sum(array_map(fn ($item) => (float) $item['price'] * (int) $item['quantity'], $cart));
                 if ($subtotal >= (float) $coupon->min_order) {
                     $discount = $coupon->calculateDiscount($subtotal);
                 }
@@ -28,8 +47,9 @@ class CartController extends Controller
             }
         }
 
-        $subtotal = array_sum(array_map(fn ($item) => (float) $item['price'] * (int) $item['quantity'], $cart));
-        $shippingFee = (float) \App\Models\StoreSetting::getValue('shipping_fee', 0);
+        $baseShipping = (float) \App\Models\StoreSetting::getValue('shipping_fee', 0);
+        $freeOver = (float) \App\Models\StoreSetting::getValue('free_shipping_over', 5000);
+        $shippingFee = ($baseShipping > 0 && $freeOver > 0 && $subtotal >= $freeOver) ? 0.0 : $baseShipping;
         $total = max(0, $subtotal - $discount) + $shippingFee;
 
         return view('storefront.cart', compact('cart', 'subtotal', 'discount', 'shippingFee', 'total', 'coupon'));
@@ -43,13 +63,24 @@ class CartController extends Controller
             'options' => 'nullable|array',
         ]);
 
-        $product = \App\Models\Product::findOrFail($validated['product_id']);
+        $product = \App\Models\Product::active()->findOrFail($validated['product_id']);
+        $cart = session('cart', []);
 
-        if ($product->stock < $validated['quantity']) {
-            return back()->with('error', 'Not enough stock available.');
+        $rawOptions = $validated['options'] ?? [];
+        if (is_array($product->attributes) && count($product->attributes) > 0) {
+            foreach ($product->attributes as $attrName => $allowedValues) {
+                $allowed = is_array($allowedValues) ? $allowedValues : [$allowedValues];
+                $picked = $rawOptions[$attrName] ?? null;
+                if ($picked === null || $picked === '' || ! in_array($picked, $allowed, true)) {
+                    return back()->with('error', 'Please select a valid '.$attrName.'.');
+                }
+            }
         }
 
-        $cart = session('cart', []);
+        $inCartQty = $this->productQtyInCart($cart, $product->id);
+        if ($product->stock < ($inCartQty + $validated['quantity'])) {
+            return back()->with('error', 'Only '.$product->stock.' unit(s) available in stock.');
+        }
 
         $validated['options'] = array_filter($validated['options'] ?? [], fn ($v) => $v !== null && $v !== '') ?: null;
 
@@ -89,8 +120,9 @@ class CartController extends Controller
         }
 
         $product = \App\Models\Product::find($cart[$key]['product_id']);
-        if ($product && $product->stock < $validated['quantity']) {
-            return back()->with('error', 'Not enough stock available.');
+        $otherQty = $product ? $this->productQtyInCart($cart, $product->id, $key) : 0;
+        if (! $product || ! $product->is_active || $product->stock < ($otherQty + $validated['quantity'])) {
+            return back()->with('error', 'Only '.($product ? $product->stock : 0).' unit(s) available in stock.');
         }
 
         $cart[$key]['quantity'] = (int) $validated['quantity'];
@@ -121,10 +153,10 @@ class CartController extends Controller
         }
 
         $cart = session('cart', []);
-        $subtotal = array_sum(array_map(fn ($item) => (float) $item['price'] * (int) $item['quantity'], $cart));
+        $subtotal = $this->cartSubtotal($cart);
 
         if ($subtotal < (float) $coupon->min_order) {
-            return back()->with('error', 'Minimum order of '.number_format($coupon->min_order, 2).' required for this coupon.');
+            return back()->with('error', 'Minimum order of Rs. '.number_format($coupon->min_order, 0).' required for this coupon.');
         }
 
         session(['coupon_code' => $coupon->code]);

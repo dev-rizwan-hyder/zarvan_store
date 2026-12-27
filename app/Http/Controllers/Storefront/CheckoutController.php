@@ -14,6 +14,14 @@ use Illuminate\Support\Str;
 
 class CheckoutController extends Controller
 {
+    private function cartSubtotal(array $cart): float
+    {
+        return array_sum(array_map(
+            fn ($item) => (float) ($item['sale_price'] ?? $item['price']) * (int) $item['quantity'],
+            $cart
+        ));
+    }
+
     public function index()
     {
         $cart = session('cart', []);
@@ -21,7 +29,7 @@ class CheckoutController extends Controller
             return redirect('/cart')->with('error', 'Your cart is empty.');
         }
 
-        $subtotal = array_sum(array_map(fn ($item) => (float) $item['price'] * (int) $item['quantity'], $cart));
+        $subtotal = $this->cartSubtotal($cart);
         $couponCode = session('coupon_code');
         $coupon = null;
         $discount = 0;
@@ -33,7 +41,9 @@ class CheckoutController extends Controller
             }
         }
 
-        $shippingFee = (float) StoreSetting::getValue('shipping_fee', 0);
+        $baseShipping = (float) StoreSetting::getValue('shipping_fee', 0);
+        $freeOver = (float) StoreSetting::getValue('free_shipping_over', 5000);
+        $shippingFee = ($baseShipping > 0 && $freeOver > 0 && $subtotal >= $freeOver) ? 0.0 : $baseShipping;
         $total = max(0, $subtotal - $discount) + $shippingFee;
 
         $user = auth()->user();
@@ -63,7 +73,7 @@ class CheckoutController extends Controller
             'payment_method' => 'required|in:cod,bank_transfer',
         ]);
 
-        $subtotal = array_sum(array_map(fn ($item) => (float) $item['price'] * (int) $item['quantity'], $cart));
+        $subtotal = $this->cartSubtotal($cart);
         $couponCode = session('coupon_code');
         $coupon = null;
         $discount = 0;
@@ -75,52 +85,58 @@ class CheckoutController extends Controller
             }
         }
 
-        $shippingFee = (float) StoreSetting::getValue('shipping_fee', 0);
+        $baseShipping = (float) StoreSetting::getValue('shipping_fee', 0);
+        $freeOver = (float) StoreSetting::getValue('free_shipping_over', 5000);
+        $shippingFee = ($baseShipping > 0 && $freeOver > 0 && $subtotal >= $freeOver) ? 0.0 : $baseShipping;
         $total = max(0, $subtotal - $discount) + $shippingFee;
 
         $orderNumber = strtoupper('ORD-'.Str::random(10));
 
-        DB::transaction(function () use ($validated, $cart, $subtotal, $coupon, $discount, $shippingFee, $total, $orderNumber) {
-            $order = Order::create([
-                'order_number' => $orderNumber,
-                'user_id' => auth()->id(),
-                'customer_name' => $validated['customer_name'],
-                'customer_email' => $validated['customer_email'],
-                'customer_phone' => $validated['customer_phone'],
-                'shipping_address' => $validated['shipping_address'],
-                'subtotal' => $subtotal,
-                'discount' => $discount,
-                'shipping_fee' => $shippingFee,
-                'total' => $total,
-                'payment_method' => $validated['payment_method'],
-                'payment_status' => $validated['payment_method'] === 'cod' ? 'unpaid' : 'unpaid',
-                'order_status' => 'pending',
-            ]);
+        try {
+            DB::transaction(function () use ($validated, $cart, $subtotal, $coupon, $discount, $shippingFee, $total, $orderNumber) {
+                $order = Order::create([
+                    'order_number' => $orderNumber,
+                    'user_id' => auth()->id(),
+                    'customer_name' => $validated['customer_name'],
+                    'customer_email' => $validated['customer_email'],
+                    'customer_phone' => $validated['customer_phone'],
+                    'shipping_address' => $validated['shipping_address'],
+                    'subtotal' => $subtotal,
+                    'discount' => $discount,
+                    'shipping_fee' => $shippingFee,
+                    'total' => $total,
+                    'payment_method' => $validated['payment_method'],
+                    'payment_status' => 'unpaid',
+                    'order_status' => 'pending',
+                ]);
 
-            foreach ($cart as $item) {
-                $product = Product::where('id', $item['product_id'])->lockForUpdate()->first();
+                foreach ($cart as $item) {
+                    $product = Product::where('id', $item['product_id'])->lockForUpdate()->first();
 
-                if (! $product || $product->stock < $item['quantity']) {
-                    throw new \Exception('Insufficient stock for '.$item['name']);
+                    if (! $product || ! $product->is_active || $product->stock < $item['quantity']) {
+                        throw new \RuntimeException('Insufficient stock for '.$item['name'].'.');
+                    }
+
+                    $product->decrement('stock', $item['quantity']);
+
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'product_id' => $product->id,
+                        'product_name' => $item['name'],
+                        'unit_price' => $item['sale_price'] ?? $item['price'],
+                        'quantity' => $item['quantity'],
+                        'selected_options' => $item['options'],
+                        'line_total' => (float) ($item['sale_price'] ?? $item['price']) * (int) $item['quantity'],
+                    ]);
                 }
 
-                $product->decrement('stock', $item['quantity']);
-
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'product_id' => $product->id,
-                    'product_name' => $item['name'],
-                    'unit_price' => $item['sale_price'] ?? $item['price'],
-                    'quantity' => $item['quantity'],
-                    'selected_options' => $item['options'],
-                    'line_total' => (float) ($item['sale_price'] ?? $item['price']) * (int) $item['quantity'],
-                ]);
-            }
-
-            if ($coupon) {
-                $coupon->increment('used_count');
-            }
-        });
+                if ($coupon) {
+                    $coupon->increment('used_count');
+                }
+            });
+        } catch (\RuntimeException $e) {
+            return redirect('/cart')->with('error', $e->getMessage());
+        }
 
         session()->forget(['cart', 'coupon_code']);
 

@@ -105,7 +105,7 @@
 
                         <div class="summary-row total"><span>Total</span><span class="val">Rs. {{ number_format($total, 0) }}</span></div>
 
-                        <a href="{{ route('checkout') }}" class="btn btn-primary w-100 mt-3 py-3">Checkout</a>
+                        <a href="{{ route('checkout') }}" class="btn btn-primary w-100 mt-3 py-3">@auth Checkout @else Sign in to Checkout @endauth</a>
                     </div>
                 </div>
             </div>

@@ -3,12 +3,25 @@
         $tiles = $categories->take(4);
         $featuredDrop = $featured->first() ?? $latest->first();
         $filterCats = $latest->map(fn ($p) => $p->category?->parent ?? $p->category)->filter()->unique('id')->values();
+        $heroEyebrow = \App\Models\StoreSetting::getValue('hero_eyebrow', 'COLLECTION 2026');
+        $heroTitle = \App\Models\StoreSetting::getValue('hero_title', 'Objects of Modern Form.');
+        $heroSubtitle = \App\Models\StoreSetting::getValue('hero_subtitle', 'Architectural essentials across tech, apparel, and living.');
+        $heroCta = \App\Models\StoreSetting::getValue('hero_cta', 'Explore Collection');
+        $heroImage = \App\Models\StoreSetting::getValue('hero_image');
+        $marqueeText = \App\Models\StoreSetting::getValue('marquee_text', 'ZARVAN • MULTI-CATEGORY FLAGSHIP • EXPRESS SHIPPING • NEW ARRIVALS • USE CODE WELCOME10 •');
+        $promoEyebrow = \App\Models\StoreSetting::getValue('promo_eyebrow', 'Private Invitation');
+        $promoTitle = \App\Models\StoreSetting::getValue('promo_title', 'Ten percent off your first order.');
+        $promoSubtitle = \App\Models\StoreSetting::getValue('promo_subtitle', 'Experience the flagship collection across electronics, tailored apparel, and architectural homeware.');
+        $promoCode = \App\Models\StoreSetting::getValue('promo_code', 'WELCOME10');
+        $promoImage = \App\Models\StoreSetting::getValue('promo_image');
+        $shippingFeeVal = (float) \App\Models\StoreSetting::getValue('shipping_fee', 250);
+        $freeOverVal = (float) \App\Models\StoreSetting::getValue('free_shipping_over', 5000);
     @endphp
 
     {{-- Section 1: Full-Bleed Dark Cinematic Hero --}}
     <section class="cinema-hero">
         <div class="cinema-hero-bg" data-parallax-hero>
-            <img src="{{ asset('images/store/hero-main.jpg') }}"
+            <img src="{{ $heroImage ? \App\Support\Media::url($heroImage) : asset('images/store/hero-main.jpg') }}"
                  alt="ZARVAN flagship collection"
                  fetchpriority="high"
                  width="1600" height="900">
@@ -17,15 +30,15 @@
 
         <div class="container cinema-hero-inner">
             <div class="cinema-hero-top">
-                <span class="season-tag" data-hero-stagger>COLLECTION 2026</span>
+                <span class="season-tag" data-hero-stagger>{{ $heroEyebrow }}</span>
             </div>
 
             <div class="cinema-hero-center">
-                <h1 data-hero-stagger>Objects of<br>Modern Form.</h1>
-                <p data-hero-stagger>Architectural essentials across tech, apparel, and living.</p>
+                <h1 data-hero-stagger>{{ $heroTitle }}</h1>
+                <p data-hero-stagger>{{ $heroSubtitle }}</p>
                 <div data-hero-stagger>
                     <a href="{{ route('shop') }}" class="btn-magnetic" data-magnetic>
-                        <span>Explore Collection</span>
+                        <span>{{ $heroCta }}</span>
                         <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
@@ -58,7 +71,7 @@
     <div class="brand-marquee" aria-label="Store highlights">
         <div class="marquee-track">
             @for($i = 0; $i < 4; $i++)
-                <span>ZARVAN &bull; MULTI-CATEGORY FLAGSHIP &bull; EXPRESS SHIPPING &bull; NEW ARRIVALS &bull; USE CODE WELCOME10 &bull;</span>
+                <span>{{ $marqueeText }}</span>
             @endfor
         </div>
     </div>
@@ -148,7 +161,15 @@
                 <div class="pillar-item" data-reveal-item>
                     <span class="pillar-num">02 / DELIVERY</span>
                     <h3>Express Nationwide</h3>
-                    <p>Flat-rate Rs. 250 shipping across Pakistan, complimentary over Rs. 5,000.</p>
+                    <p>
+                        @if($shippingFeeVal > 0 && $freeOverVal > 0)
+                            Flat-rate Rs. {{ number_format($shippingFeeVal, 0) }} shipping across Pakistan, complimentary over Rs. {{ number_format($freeOverVal, 0) }}.
+                        @elseif($shippingFeeVal > 0)
+                            Flat-rate Rs. {{ number_format($shippingFeeVal, 0) }} shipping across Pakistan.
+                        @else
+                            Complimentary nationwide shipping on every order.
+                        @endif
+                    </p>
                 </div>
                 <div class="pillar-item" data-reveal-item>
                     <span class="pillar-num">03 / ASSURANCE</span>
@@ -162,20 +183,22 @@
     {{-- Section 5: Dark Editorial Split Lookbook / Promo Spotlight --}}
     <section class="split-lookbook" data-reveal-section>
         <div class="split-lookbook-media" data-parallax-promo>
-            <img src="{{ asset('images/store/promo-banner.jpg') }}"
+            <img src="{{ $promoImage ? \App\Support\Media::url($promoImage) : asset('images/store/promo-banner.jpg') }}"
                  alt="ZARVAN luxury studio objects on travertine plinth"
                  loading="lazy"
                  width="2100" height="900">
         </div>
         <div class="split-lookbook-copy">
-            <span class="eyebrow">Private Invitation</span>
-            <h2>Ten percent off<br>your first order.</h2>
-            <p>Experience the flagship collection across electronics, tailored apparel, and architectural homeware.</p>
+            <span class="eyebrow">{{ $promoEyebrow }}</span>
+            <h2>{{ $promoTitle }}</h2>
+            <p>{{ $promoSubtitle }}</p>
             <div class="promo-copy-row">
-                <button type="button" class="btn-copy-code" data-copy-code="WELCOME10">
-                    <span class="code-label">WELCOME10</span>
-                    <span class="copy-status"><i class="bi bi-copy me-1"></i>Copy code</span>
-                </button>
+                @if($promoCode)
+                    <button type="button" class="btn-copy-code" data-copy-code="{{ $promoCode }}">
+                        <span class="code-label">{{ $promoCode }}</span>
+                        <span class="copy-status"><i class="bi bi-copy me-1"></i>Copy code</span>
+                    </button>
+                @endif
                 <a href="{{ route('shop') }}" class="btn-magnetic btn-magnetic--sm">
                     <span>Shop Now</span>
                     <i class="bi bi-arrow-right"></i>

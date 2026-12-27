@@ -7,6 +7,16 @@
         else document.addEventListener('DOMContentLoaded', fn);
     }
 
+    /* ---- Google Translate EN / AR Header Switcher ---- */
+    window.googleTranslateElementInit = function () {
+        if (typeof window.google === 'undefined' || !window.google.translate) return;
+        new window.google.translate.TranslateElement({
+            pageLanguage: 'en',
+            includedLanguages: 'en,ar',
+            autoDisplay: false
+        }, 'google_translate_element');
+    };
+
     ready(function () {
         initOptions();
         initRequiredOptions();
@@ -25,6 +35,7 @@
         initCopyPromo();
         initNewsletterForm();
         initMagneticButtons();
+        initGoogleTranslateSwitcher();
         initGsapAnimations();
     });
 
@@ -493,6 +504,47 @@
             });
             btn.addEventListener('mouseleave', function () {
                 btn.style.transform = '';
+            });
+        });
+    }
+
+    /* ---- Google Translate EN / AR Header Switcher ---- */
+    function getCurrentGtLang() {
+        var match = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
+        if (match && match[1] && match[1].indexOf('/ar') !== -1) return 'ar';
+        return 'en';
+    }
+
+    function applyLangUI(lang) {
+        var isAr = lang === 'ar';
+        document.documentElement.setAttribute('lang', isAr ? 'ar' : 'en');
+        document.documentElement.setAttribute('dir', isAr ? 'rtl' : 'ltr');
+        document.querySelectorAll('[data-gt-lang]').forEach(function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-gt-lang') === lang);
+        });
+    }
+
+    function initGoogleTranslateSwitcher() {
+        var buttons = document.querySelectorAll('[data-gt-lang]');
+        if (!buttons.length) return;
+
+        applyLangUI(getCurrentGtLang());
+
+        buttons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var lang = btn.getAttribute('data-gt-lang');
+                var val = lang === 'ar' ? '/en/ar' : '/en/en';
+                document.cookie = 'googtrans=' + val + '; path=/';
+                document.cookie = 'googtrans=' + val + '; path=/; domain=' + location.hostname;
+                applyLangUI(lang);
+
+                var select = document.querySelector('.goog-te-combo');
+                if (select) {
+                    select.value = lang;
+                    select.dispatchEvent(new Event('change'));
+                } else {
+                    window.location.reload();
+                }
             });
         });
     }

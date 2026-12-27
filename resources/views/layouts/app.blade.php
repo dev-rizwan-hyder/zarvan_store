@@ -1,6 +1,7 @@
 @php
     $storeName    = \App\Models\StoreSetting::getValue('store_name', 'ZARVAN');
     $shippingFee  = (float) \App\Models\StoreSetting::getValue('shipping_fee', 0);
+    $freeOver     = (float) \App\Models\StoreSetting::getValue('free_shipping_over', 5000);
     $contactEmail = \App\Models\StoreSetting::getValue('contact_email');
     $contactPhone = \App\Models\StoreSetting::getValue('contact_phone');
     $storeAddress = \App\Models\StoreSetting::getValue('address');
@@ -30,8 +31,10 @@
     <a href="#main" class="visually-hidden-focusable position-absolute top-0 start-0 p-2 bg-white">Skip to content</a>
 
     <div class="announce">
-        @if($shippingFee > 0)
-            Free shipping on orders over Rs. 5,000<span class="extra"> &middot; Flat rate Rs. {{ number_format($shippingFee, 0) }} &middot; Cash on delivery</span>
+        @if($shippingFee > 0 && $freeOver > 0)
+            Free shipping on orders over Rs. {{ number_format($freeOver, 0) }}<span class="extra"> &middot; Flat rate Rs. {{ number_format($shippingFee, 0) }} &middot; Cash on delivery</span>
+        @elseif($shippingFee > 0)
+            Flat-rate shipping Rs. {{ number_format($shippingFee, 0) }}<span class="extra"> &middot; Cash on delivery available</span>
         @else
             Free shipping on every order<span class="extra"> &middot; Cash on delivery available</span>
         @endif
@@ -56,6 +59,13 @@
                 </nav>
 
                 <div class="d-flex align-items-center gap-2 ms-auto">
+                    <div class="lang-switch notranslate" role="group" aria-label="Language" translate="no">
+                        <button type="button" class="active" data-gt-lang="en">EN</button>
+                        <span aria-hidden="true">/</span>
+                        <button type="button" data-gt-lang="ar">AR</button>
+                    </div>
+                    <div id="google_translate_element" class="visually-hidden" aria-hidden="true"></div>
+
                     <button class="icon-btn" type="button" data-search-open aria-label="Open search">
                         <i class="bi bi-search"></i>
                     </button>
@@ -150,7 +160,7 @@
                         <span class="num fw-bold">Rs. {{ number_format($cartSubtotal, 0) }}</span>
                     </div>
                     <div class="d-grid gap-2">
-                        <a href="{{ route('checkout') }}" class="btn btn-primary py-3">Checkout</a>
+                        <a href="{{ route('checkout') }}" class="btn btn-primary py-3">@auth Checkout @else Sign in to Checkout @endauth</a>
                         <a href="{{ route('cart') }}" class="btn btn-outline-secondary">View Full Bag</a>
                     </div>
                 </div>
@@ -314,6 +324,7 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js"></script>
     <script src="{{ asset('js/store.js') }}?v={{ @filemtime(public_path('js/store.js')) }}"></script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
     @stack('scripts')
 </body>
 </html>

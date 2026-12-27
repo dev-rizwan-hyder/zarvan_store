@@ -9,6 +9,7 @@
         ['route' => 'admin.products.index',   'match' => 'admin.products.*',   'icon' => 'bi-box',          'label' => 'Products'],
         ['route' => 'admin.categories.index', 'match' => 'admin.categories.*', 'icon' => 'bi-folder2',      'label' => 'Categories'],
         ['route' => 'admin.coupons.index',    'match' => 'admin.coupons.*',    'icon' => 'bi-ticket-perforated', 'label' => 'Coupons'],
+        ['route' => 'admin.customers.index',  'match' => 'admin.customers.*',  'icon' => 'bi-people',       'label' => 'Customers'],
     ];
     $section = collect($nav)->first(fn ($n) => request()->routeIs($n['match']))['label']
         ?? (request()->routeIs('admin.settings.*') ? 'Settings' : 'Admin');
