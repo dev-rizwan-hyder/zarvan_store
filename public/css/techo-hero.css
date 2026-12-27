@@ -1,0 +1,251 @@
+/* ==========================================================================
+   ZARVAN — Techo Layered 3-Slide Hero & 3-Column Promo Strip
+   ========================================================================== */
+
+/* Nav Bar Alignment (#1A1A1A All Categories + #2596D8 Full Bar) */
+.mega-navbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #E5E7EB;
+    padding: 0;
+}
+.mega-navbar-inner {
+    display: flex;
+    align-items: stretch;
+    background: #2596D8;
+    border-radius: 0;
+}
+.all-cats-btn {
+    background: #1A1A1A;
+    color: #FFFFFF;
+    border-radius: 0;
+    min-width: 240px;
+    padding: 14px 20px;
+}
+.all-cats-btn:hover { background: #000000; }
+.mega-nav-links { gap: 28px; padding: 0 26px; }
+
+/* Hero Stage */
+.techo-hero-wrap {
+    position: relative;
+    width: 100%;
+    height: 510px;
+    background: linear-gradient(180deg, #F5F7FA 0%, #EBEEF2 100%);
+    border-bottom: 1px solid #E5E7EB;
+    overflow: hidden;
+    touch-action: pan-y;
+}
+
+.techo-slide-item {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+.techo-slide-item.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+}
+
+.techo-slide-grid {
+    position: relative;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 28px;
+}
+.techo-slide-grid--reverse .techo-fg { order: 2; }
+.techo-slide-grid--reverse .techo-prod { order: 1; }
+
+/* Layer 1: Massive Translucent Watermark Text */
+.techo-wm {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: clamp(6rem, 16vw, 15rem);
+    line-height: 0.88;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(37, 150, 216, 0.11);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    z-index: 1;
+}
+
+/* Layer 2: Product Cutout */
+.techo-prod {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    pointer-events: none;
+}
+.techo-prod img {
+    max-height: 390px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+    filter: drop-shadow(0 24px 36px rgba(17, 24, 39, 0.14));
+}
+.techo-prod--angled img {
+    transform: rotate(-6deg);
+}
+.techo-prod--angled-left img {
+    transform: rotate(5deg);
+}
+
+/* Layer 3: Foreground Text & 90-deg Flip CTA */
+.techo-fg {
+    position: relative;
+    z-index: 3;
+    perspective: 900px;
+}
+.techo-fg--center {
+    text-align: center;
+}
+.techo-eyebrow {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #4B5563;
+    margin-bottom: 8px;
+}
+.techo-title {
+    font-family: var(--f-display);
+    font-size: clamp(2rem, 3.8vw, 3.25rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #2596D8;
+    line-height: 1.04;
+    margin: 0 0 12px;
+}
+.techo-sub {
+    font-size: 14.5px;
+    color: #6B7280;
+    max-width: 420px;
+    margin: 0 0 24px;
+}
+.techo-fg--center .techo-sub {
+    margin-left: auto;
+    margin-right: auto;
+}
+.techo-cta {
+    display: inline-block;
+    background: #111111;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 12px 30px;
+    border-radius: 999px;
+    transform-style: preserve-3d;
+    transition: background-color .2s ease;
+}
+.techo-cta:hover {
+    background: #2596D8;
+    color: #FFFFFF;
+}
+
+/* 3 Pagination Dots */
+.techo-hero-dots {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.techo-dot {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #C8CDD3;
+    cursor: pointer;
+    transition: background-color .2s ease, transform .2s ease;
+}
+.techo-dot.is-active {
+    background: #2596D8;
+    transform: scale(1.2);
+}
+
+/* 3-Column Promo Mini-Banner Strip Directly Below Hero */
+.techo-promo-strip {
+    background: #FFFFFF;
+    padding: 20px 0 8px;
+}
+.promo-mini-box {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 6px;
+    height: 100%;
+    color: #111827;
+    transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.promo-mini-box:hover {
+    border-color: #2596D8;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -16px rgba(17, 24, 39, 0.18);
+    color: #111827;
+}
+.promo-mini-box .kicker {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #2596D8;
+    margin-bottom: 4px;
+}
+.promo-mini-box h3 {
+    font-family: var(--f-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin: 0 0 6px;
+    color: #111827;
+}
+.promo-mini-box .link {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4B5563;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.promo-mini-box img {
+    width: 100%;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+@media (max-width: 991.98px) {
+    .techo-hero-wrap { height: 540px; }
+    .techo-slide-grid { grid-template-columns: 1fr; text-align: center; padding: 28px 0 46px; gap: 16px; }
+    .techo-slide-grid--reverse .techo-fg { order: 1; }
+    .techo-slide-grid--reverse .techo-prod { order: 2; }
+    .techo-sub { margin-left: auto; margin-right: auto; }
+    .techo-prod img { max-height: 210px; }
+}

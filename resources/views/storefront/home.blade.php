@@ -7,74 +7,102 @@
         $freeOverVal = (float) \App\Models\StoreSetting::getValue('free_shipping_over', 5000);
     @endphp
 
-    {{-- 1. Hero Split Row (Left Category Sidebar + Center Slider + Right 2 Mini-Promos) --}}
-    <section class="techo-hero-band">
+    {{-- 1. Techo Layered 3-Slide Hero --}}
+    <section class="techo-hero-wrap" data-techo-hero aria-label="Featured collections">
+        {{-- Slide 1: Text Left, Product Right --}}
+        <div class="techo-slide-item is-active">
+            <div class="techo-wm" aria-hidden="true">WISHING</div>
+            <div class="container h-100">
+                <div class="techo-slide-grid">
+                    <div class="techo-fg">
+                        <span class="techo-eyebrow">The new tech gift you are</span>
+                        <h1 class="techo-title">Wishing For</h1>
+                        <p class="techo-sub">is right here &middot; Explore flagship essentials in SAR.</p>
+                        <a href="{{ route('shop') }}" class="techo-cta">Shop Now</a>
+                    </div>
+                    <div class="techo-prod">
+                        <img src="{{ $heroImage ? \App\Support\Media::url($heroImage) : asset('images/store/hero-main.jpg') }}" alt="Tech Essentials" fetchpriority="high">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Slide 2: Text Center-Left, Angled Product Right --}}
+        <div class="techo-slide-item">
+            <div class="techo-wm" aria-hidden="true">DESIGN 2026</div>
+            <div class="container h-100">
+                <div class="techo-slide-grid">
+                    <div class="techo-fg techo-fg--center">
+                        <span class="techo-eyebrow">New Arrivals</span>
+                        <h2 class="techo-title">New Design 2026.</h2>
+                        <p class="techo-sub">Next-generation smartphones with precision optics and all-day battery.</p>
+                        <a href="{{ route('category', 'electronics') }}" class="techo-cta">Shop Now</a>
+                    </div>
+                    <div class="techo-prod techo-prod--angled">
+                        <img src="{{ asset('images/store/products/phone.jpg') }}" alt="Smartphone X">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Slide 3: Product Left, Text Right --}}
+        <div class="techo-slide-item slide-left-prod">
+            <div class="techo-wm" aria-hidden="true">FLAGSHIP</div>
+            <div class="container h-100">
+                <div class="techo-slide-grid techo-slide-grid--reverse">
+                    <div class="techo-fg">
+                        <span class="techo-eyebrow">Flagship Collection</span>
+                        <h2 class="techo-title">New Design 2026.</h2>
+                        <p class="techo-sub">Ultra-thin creator laptops and studio hardware with free delivery over SAR {{ number_format($freeOverVal, 0) }}.</p>
+                        <a href="{{ route('category', 'electronics') }}" class="techo-cta">Shop Now</a>
+                    </div>
+                    <div class="techo-prod techo-prod--angled-left">
+                        <img src="{{ asset('images/store/products/laptop.jpg') }}" alt="Pro Laptop">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="techo-hero-dots" role="tablist" aria-label="Hero slides">
+            <button type="button" class="techo-dot is-active" aria-label="Slide 1" aria-current="true"></button>
+            <button type="button" class="techo-dot" aria-label="Slide 2"></button>
+            <button type="button" class="techo-dot" aria-label="Slide 3"></button>
+        </div>
+    </section>
+
+    {{-- 3-Column Promo Mini-Banner Strip Directly Below Hero --}}
+    <section class="techo-promo-strip">
         <div class="container">
-            <div class="row g-3 align-items-stretch">
-                <div class="col-lg-3 d-none d-lg-block">
-                    <nav class="cat-sidebar-menu" aria-label="Department links">
-                        @foreach($categories as $cat)
-                            @php $cnt = $cat->products_count ?: $cat->children->sum('products_count'); @endphp
-                            <a href="{{ route('category', $cat->slug) }}">
-                                <span><i class="bi bi-chevron-right me-2 small text-primary"></i>{{ $cat->name }}</span>
-                                <span class="cat-count num">{{ $cnt }}</span>
-                            </a>
-                        @endforeach
-                        <a href="{{ route('shop') }}" class="fw-semibold text-primary">
-                            <span>View All Departments</span>
-                            <i class="bi bi-arrow-right"></i>
-                        </a>
-                    </nav>
-                </div>
-
-                <div class="col-lg-6">
-                    <div id="heroCarousel" class="carousel slide techo-slider" data-bs-ride="carousel">
-                        <div class="carousel-indicators">
-                            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-                            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <a href="#flash-deals" class="promo-mini-box">
+                        <div>
+                            <span class="kicker">Hot Promotion</span>
+                            <h3>Flash Deals</h3>
+                            <span class="link">Save up to 15%</span>
                         </div>
-                        <div class="carousel-inner h-100">
-                            <div class="carousel-item active techo-slide h-100">
-                                <img src="{{ $heroImage ? \App\Support\Media::url($heroImage) : asset('images/store/hero-main.jpg') }}" alt="Flagship Tech &amp; Essentials" fetchpriority="high">
-                                <div class="techo-slide-copy">
-                                    <span class="techo-slide-tag">Save 10% &middot; Code {{ $promoCode }}</span>
-                                    <h1>Next-Gen Tech &amp; Daily Essentials</h1>
-                                    <p>Smartphones, creator laptops, apparel, and homeware at transparent SAR pricing.</p>
-                                    <a href="{{ route('shop') }}" class="btn btn-primary px-4 py-2 fw-semibold">Shop Now <i class="bi bi-arrow-right ms-1"></i></a>
-                                </div>
-                            </div>
-                            <div class="carousel-item techo-slide h-100">
-                                <img src="{{ $promoImage ? \App\Support\Media::url($promoImage) : asset('images/store/promo-banner.jpg') }}" alt="Flash Sale Deals" loading="lazy">
-                                <div class="techo-slide-copy">
-                                    <span class="techo-slide-tag">Flash Deals</span>
-                                    <h2>Up to 15% Off Featured Drops</h2>
-                                    <p>Free express delivery on orders over SAR {{ number_format($freeOverVal, 0) }} across Pakistan.</p>
-                                    <a href="#flash-deals" class="btn btn-primary px-4 py-2 fw-semibold">Explore Deals <i class="bi bi-arrow-right ms-1"></i></a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                        <img src="{{ asset('images/store/products/laptop.jpg') }}" alt="Hot Promotion" loading="lazy">
+                    </a>
                 </div>
-
-                <div class="col-lg-3">
-                    <div class="mini-promo-stack">
-                        <a href="{{ route('category', 'electronics') }}" class="mini-promo-card">
-                            <img src="{{ asset('images/store/cat-electronics.jpg') }}" alt="Electronics" loading="lazy">
-                            <div class="copy">
-                                <span class="kicker">Tech Edit</span>
-                                <h3>Smartphones &amp; Laptops</h3>
-                                <span class="cta">Shop Electronics</span>
-                            </div>
-                        </a>
-                        <a href="{{ route('category', 'home-kitchen') }}" class="mini-promo-card">
-                            <img src="{{ asset('images/store/cat-home.jpg') }}" alt="Home &amp; Kitchen" loading="lazy">
-                            <div class="copy">
-                                <span class="kicker">Home Studio</span>
-                                <h3>Kitchen &amp; Living</h3>
-                                <span class="cta">Shop Home</span>
-                            </div>
-                        </a>
-                    </div>
+                <div class="col-md-4">
+                    <a href="{{ route('category', 'electronics') }}" class="promo-mini-box">
+                        <div>
+                            <span class="kicker">New Smartphone</span>
+                            <h3>Smartphone X</h3>
+                            <span class="link">Shop Flagship</span>
+                        </div>
+                        <img src="{{ asset('images/store/products/phone.jpg') }}" alt="New Smartphone" loading="lazy">
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="{{ route('shop') }}" class="promo-mini-box">
+                        <div>
+                            <span class="kicker">Catch Big</span>
+                            <h3>Code {{ $promoCode }}</h3>
+                            <span class="link">10% Off First Order</span>
+                        </div>
+                        <img src="{{ asset('images/store/cat-electronics.jpg') }}" alt="Catch Big" loading="lazy">
+                    </a>
                 </div>
             </div>
         </div>

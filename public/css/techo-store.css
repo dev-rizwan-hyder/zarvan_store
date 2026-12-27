@@ -157,56 +157,196 @@ body {
     text-align: center;
 }
 
-/* ---- Tier 3: Category Mega-Menu & Nav Bar ---- */
+/* ---- Tier 3: Category Mega-Menu & Blue Nav Bar ---- */
 .mega-navbar {
     position: sticky;
     top: 0;
     z-index: 1030;
     background: #FFFFFF;
     border-bottom: 1px solid var(--c-line);
-    box-shadow: 0 4px 14px -10px rgba(17, 24, 39, 0.1);
+    padding: 8px 0;
 }
 .mega-navbar-inner {
     display: flex;
-    align-items: center;
-    gap: 24px;
-    min-height: 48px;
+    align-items: stretch;
+    background: #2484D9;
+    border-radius: 4px;
+    overflow: visible;
 }
 .all-cats-btn {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: var(--c-accent);
+    background: #1F2429;
     color: #FFFFFF;
     border: 0;
-    padding: 12px 18px;
-    font-size: 13.5px;
-    font-weight: 600;
+    border-radius: 4px 0 0 4px;
+    padding: 13px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     cursor: pointer;
     min-width: 230px;
     justify-content: space-between;
 }
-.all-cats-btn:hover { background: var(--c-accent-hover); color: #FFFFFF; }
+.all-cats-btn:hover { background: #111827; color: #FFFFFF; }
 .mega-nav-links {
     display: flex;
     align-items: center;
-    gap: 22px;
+    gap: 26px;
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 0 24px;
     overflow-x: auto;
     white-space: nowrap;
 }
 .mega-nav-links a {
-    font-size: 13.5px;
-    font-weight: 500;
-    color: #111827;
-    padding: 12px 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+    padding: 13px 0;
     display: inline-block;
     transition: color .15s ease;
 }
 .mega-nav-links a:hover,
-.mega-nav-links a.active { color: var(--c-accent); }
+.mega-nav-links a.active { color: #FFFFFF; text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---- Techo-Exact Field Main Slider (520px + Jssor Staggered Zoom-Out Captions) ---- */
+.field-main-slider {
+    position: relative;
+    background: #F4F6F8;
+    border-bottom: 1px solid var(--c-line);
+    overflow: hidden;
+}
+.techo-hero-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 520px;
+}
+.img-slider {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 48%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 22%, #000 50%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 22%, #000 50%);
+}
+.box-slider {
+    position: relative;
+    z-index: 2;
+    max-width: 560px;
+    margin: 0 auto 0 10%;
+    text-align: center;
+}
+.large-slide-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #374151;
+    margin-bottom: 8px;
+}
+.big-slide-title {
+    font-family: var(--f-display);
+    font-size: clamp(2.2rem, 4.3vw, 3.4rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #2484D9;
+    line-height: 1.05;
+    margin-bottom: 12px;
+}
+.small-slide-title p {
+    font-size: 14px;
+    color: #6B7280;
+    max-width: 440px;
+    margin: 0 auto 24px;
+}
+.slide-button {
+    display: inline-block;
+    background: #262626;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 12px 30px;
+    border-radius: 999px;
+    transition: background-color .2s ease, transform .2s ease;
+}
+.slide-button:hover {
+    background: #2484D9;
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+/* Staggered Jssor-Style Caption Animations */
+@keyframes capDropZoom {
+    0% { opacity: 0; transform: translateY(-28px) scale(1.25); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes capZoomOutLeft {
+    0% { opacity: 0; transform: scale(1.65) translateX(12%); letter-spacing: 0.14em; }
+    100% { opacity: 1; transform: scale(1) translateX(0); letter-spacing: normal; }
+}
+@keyframes capTortuous {
+    0% { opacity: 0; transform: translateX(-36px); }
+    100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes capRiseBtn {
+    0% { opacity: 0; transform: translateY(26px) scale(0.92); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.carousel-item.active .large-slide-title { animation: capDropZoom 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+.carousel-item.active .big-slide-title { animation: capZoomOutLeft 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
+.carousel-item.active .small-slide-title { animation: capTortuous 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both; }
+.carousel-item.active .div-slide-button { animation: capRiseBtn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both; }
+
+.techo-arrow {
+    width: 44px;
+    height: 44px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--c-line);
+    border-radius: 50%;
+    color: #1F2429;
+    opacity: 0;
+    transition: opacity .2s ease, background-color .2s ease;
+    margin: 0 20px;
+}
+.field-main-slider:hover .techo-arrow { opacity: 1; }
+.techo-arrow:hover { background: #2484D9; color: #FFFFFF; border-color: #2484D9; }
+
+.techo-dots {
+    margin-bottom: 18px;
+    gap: 8px;
+}
+.techo-dots [data-bs-target] {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: #1F2429;
+    opacity: 0.5;
+    border: 0;
+    margin: 0;
+}
+.techo-dots .active {
+    background-color: #2484D9;
+    opacity: 1;
+}
+@media (max-width: 991.98px) {
+    .techo-hero-stage { height: auto; flex-direction: column; padding: 36px 0 56px; }
+    .box-slider { margin: 0 auto 24px; }
+    .img-slider { position: relative; width: 100%; height: 240px; mask-image: none; -webkit-mask-image: none; }
+}
 
 /* ---- Homepage Hero Split Row ---- */
 .techo-hero-band {

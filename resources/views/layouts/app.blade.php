@@ -25,6 +25,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="{{ asset('css/store.css') }}?v={{ @filemtime(public_path('css/store.css')) }}" rel="stylesheet">
     <link href="{{ asset('css/techo-store.css') }}?v={{ @filemtime(public_path('css/techo-store.css')) }}" rel="stylesheet">
+    @if(request()->routeIs('home'))
+        <link href="{{ asset('css/techo-hero.css') }}?v={{ @filemtime(public_path('css/techo-hero.css')) }}" rel="stylesheet">
+    @endif
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable position-absolute top-0 start-0 p-2 bg-white">Skip to content</a>
@@ -155,11 +158,10 @@
                 <ul class="mega-nav-links">
                     <li><a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a></li>
                     <li><a href="{{ route('shop') }}" class="{{ request()->routeIs('shop') ? 'active' : '' }}">Shop</a></li>
+                    <li><a href="{{ route('category', 'electronics') }}">Electronics</a></li>
                     <li><a href="{{ route('home') }}#flash-deals">Deals</a></li>
-                    <li><a href="{{ route('shop', ['sort' => 'newest']) }}">New Arrivals</a></li>
-                    <li><a href="{{ route('home') }}#tabbed-products">Best Sellers</a></li>
                     @if($contactEmail)
-                        <li><a href="mailto:{{ $contactEmail }}">Contact</a></li>
+                        <li><a href="mailto:{{ $contactEmail }}">Contact Us</a></li>
                     @endif
                 </ul>
             </div>
@@ -345,7 +347,11 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="{{ asset('js/store.js') }}?v={{ @filemtime(public_path('js/store.js')) }}"></script>
+    @if(request()->routeIs('home'))
+        <script src="{{ asset('js/techo-hero.js') }}?v={{ @filemtime(public_path('js/techo-hero.js')) }}"></script>
+    @endif
     <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
     @stack('scripts')
 </body>
