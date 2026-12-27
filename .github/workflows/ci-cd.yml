@@ -1,0 +1,205 @@
+name: Zarvan Store CI/CD
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+    inputs:
+      deploy_to_production:
+        description: 'Deploy to Hostinger production after CI passes'
+        required: true
+        default: true
+        type: boolean
+
+concurrency:
+  group: zarvan-prod-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: CI — Validate, Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, pdo_mysql, bcmath, gd, fileinfo
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install dependencies for testing
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: PHP syntax lint
+        run: |
+          find app config database routes -name "*.php" -print0 | xargs -0 -n1 php -l
+
+      - name: Verify no Vite build dependency is referenced
+        run: |
+          if grep -rn "@vite" resources/views/; then
+            echo "Error: @vite directive found in Blade views."
+            exit 1
+          fi
+
+      - name: Prepare testing environment & run PHPUnit
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ${{ github.workspace }}/database/testing.sqlite
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/testing.sqlite
+          php artisan migrate --force
+          php artisan test
+          rm -f .env database/testing.sqlite
+
+      - name: Install production-only Composer dependencies
+        if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_production))
+        run: composer install --no-dev --prefer-dist --optimize-autoloader --no-progress --no-interaction
+
+      - name: Upload production artifact
+        if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_production))
+        uses: actions/upload-artifact@v4
+        with:
+          name: zarvan-release
+          path: |
+            .
+            !.git
+            !.github
+            !tests
+            !.env
+            !database/*.sqlite
+          retention-days: 3
+
+  deploy:
+    name: Deploy to Hostinger Production
+    needs: ci
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy_to_production))
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ secrets.APP_URL }}
+
+    steps:
+      - name: Download production artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: zarvan-release
+          path: release
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.HOSTINGER_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "${{ secrets.HOSTINGER_SSH_PORT }}" -H "${{ secrets.HOSTINGER_SSH_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Pre-deploy MySQL backup on Hostinger
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.HOSTINGER_DEPLOY_PATH }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" bash -s -- "$DEPLOY_PATH" <<'EOF'
+            set -euo pipefail
+            DEPLOY_PATH="$1"
+            mkdir -p "$HOME/backups"
+            if [ -f "$DEPLOY_PATH/.env" ] && command -v mysqldump >/dev/null 2>&1; then
+              DB_HOST=$(grep -E '^DB_HOST=' "$DEPLOY_PATH/.env" | cut -d= -f2- | tr -d '"' || echo "127.0.0.1")
+              DB_PORT=$(grep -E '^DB_PORT=' "$DEPLOY_PATH/.env" | cut -d= -f2- | tr -d '"' || echo "3306")
+              DB_NAME=$(grep -E '^DB_DATABASE=' "$DEPLOY_PATH/.env" | cut -d= -f2- | tr -d '"' || true)
+              DB_USER=$(grep -E '^DB_USERNAME=' "$DEPLOY_PATH/.env" | cut -d= -f2- | tr -d '"' || true)
+              DB_PASS=$(grep -E '^DB_PASSWORD=' "$DEPLOY_PATH/.env" | cut -d= -f2- | tr -d '"' || true)
+              if [ -n "$DB_NAME" ] && [ -n "$DB_USER" ]; then
+                BACKUP_FILE="$HOME/backups/zarvan_$(date +%Y%m%d_%H%M%S).sql.gz"
+                MYSQL_PWD="$DB_PASS" mysqldump -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" --single-transaction --quick "$DB_NAME" | gzip > "$BACKUP_FILE"
+                ls -1t "$HOME/backups"/zarvan_*.sql.gz 2>/dev/null | tail -n +8 | xargs -r rm -f
+                echo "Database backup created: $BACKUP_FILE"
+              fi
+            else
+              echo "Skipping mysqldump: .env or mysqldump not found."
+            fi
+          EOF
+
+      - name: Sync release files to Hostinger (preserving .env and storage)
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.HOSTINGER_DEPLOY_PATH }}
+        run: |
+          rsync -az --delete \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            --exclude='storage/' \
+            --exclude='public/storage' \
+            --exclude='public/images/store/' \
+            -e "ssh -i ~/.ssh/id_deploy -p $SSH_PORT" \
+            release/ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+
+      - name: Run Laravel migrations, caches, and permissions
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.HOSTINGER_DEPLOY_PATH }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" bash -s -- "$DEPLOY_PATH" <<'EOF'
+            set -euo pipefail
+            DEPLOY_PATH="$1"
+            cd "$DEPLOY_PATH"
+
+            PHP_BIN=$(command -v php8.3 || command -v php)
+            echo "Using PHP binary: $($PHP_BIN -v | head -n1)"
+
+            cleanup() {
+              $PHP_BIN artisan up || true
+            }
+            trap cleanup EXIT
+
+            $PHP_BIN artisan down --retry=60 || true
+            $PHP_BIN artisan migrate --force
+            $PHP_BIN artisan optimize:clear
+            $PHP_BIN artisan config:cache
+            $PHP_BIN artisan route:cache
+            $PHP_BIN artisan view:cache
+
+            mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache
+            chmod -R 775 storage bootstrap/cache
+            [ -L public/storage ] || $PHP_BIN artisan storage:link || true
+
+            $PHP_BIN artisan queue:restart || true
+            $PHP_BIN artisan up
+            trap - EXIT
+          EOF
+
+      - name: Verify live deployment health
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          BASE_URL="${APP_URL%/}"
+          echo "Checking $BASE_URL/up and $BASE_URL/ ..."
+          curl -fsS --retry 3 --retry-delay 5 "$BASE_URL/up" >/dev/null
+          curl -fsS --retry 3 --retry-delay 5 "$BASE_URL/" >/dev/null
+          echo "Deployment verified: HTTP 200 on /up and /"
