@@ -347,7 +347,7 @@
             </div>
             <div class="footer-base">
                 <span>&copy; {{ date('Y') }} {{ $storeName }}</span>
-                <span>Cash on delivery &middot; Express shipping across Pakistan</span>
+                <span>Cash on delivery & Bank Transfer. Shiping Available Across over All Saudi Arabia</span>
             </div>
         </div>
     </footer>
