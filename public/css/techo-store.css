@@ -76,6 +76,23 @@ body {
     color: #111827;
     text-transform: uppercase;
 }
+.brand-logo {
+    height: 44px;
+    width: auto;
+    max-width: 210px;
+    object-fit: contain;
+    display: block;
+}
+.brand-logo--sm { height: 34px; }
+.footer-logo-wrap {
+    display: inline-block;
+    background: #FFFFFF;
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+@media (max-width: 575.98px) {
+    .brand-logo { height: 34px; max-width: 160px; }
+}
 .pill-search {
     display: flex;
     align-items: center;

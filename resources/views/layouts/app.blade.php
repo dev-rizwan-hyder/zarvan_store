@@ -18,6 +18,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ isset($title) ? $title.' — ' : '' }}{{ $storeName }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/store/logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
@@ -66,7 +67,9 @@
                     <button class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="Open menu">
                         <i class="bi bi-list"></i>
                     </button>
-                    <a class="wordmark" href="{{ route('home') }}">{{ $storeName }}</a>
+                    <a class="wordmark d-inline-flex align-items-center" href="{{ route('home') }}">
+                        <img src="{{ asset('images/store/logo.png') }}" alt="{{ $storeName }}" class="brand-logo">
+                    </a>
                 </div>
 
                 <form action="{{ route('shop') }}" method="GET" class="pill-search d-none d-lg-flex" role="search">
@@ -238,7 +241,7 @@
     {{-- Mobile menu --}}
     <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
         <div class="offcanvas-header">
-            <span class="wordmark" id="mobileMenuLabel">{{ $storeName }}</span>
+            <img src="{{ asset('images/store/logo.png') }}" alt="{{ $storeName }}" class="brand-logo brand-logo--sm" id="mobileMenuLabel">
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body">
@@ -294,7 +297,9 @@
         <div class="container">
             <div class="row g-4">
                 <div class="col-12 col-lg-4">
-                    <a class="wordmark" href="{{ route('home') }}">{{ $storeName }}</a>
+                    <a class="footer-logo-wrap" href="{{ route('home') }}">
+                        <img src="{{ asset('images/store/logo.png') }}" alt="{{ $storeName }}" class="brand-logo brand-logo--sm">
+                    </a>
                     @if($storeAddress)
                         <p class="mt-3 mb-0" style="max-width: 280px;">{{ $storeAddress }}</p>
                     @endif
