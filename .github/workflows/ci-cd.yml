@@ -262,7 +262,6 @@ jobs:
             --exclude='.env.*' \
             --exclude='storage/' \
             --exclude='public/storage' \
-            --exclude='public/images/store/' \
             -e "ssh -i ~/.ssh/id_deploy -p $HOSTINGER_PORT -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
             release/ \
             "$HOSTINGER_USER@$HOSTINGER_HOST:$DEPLOY_PATH/"
