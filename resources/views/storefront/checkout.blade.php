@@ -58,10 +58,34 @@
 
                     <section class="checkout-section">
                         <h2><span class="step-num">3</span> Payment</h2>
+                        @php $pm = old('payment_method', 'cod'); @endphp
                         <label class="pay-option" for="pm_cod">
-                            <input class="form-check-input" type="radio" name="payment_method" id="pm_cod" value="cod" checked>
+                            <input class="form-check-input" type="radio" name="payment_method" id="pm_cod" value="cod" @checked($pm === 'cod')>
                             <span><strong>Cash on delivery</strong><span>Pay in cash when your order arrives.</span></span>
                         </label>
+                        <label class="pay-option" for="pm_bank">
+                            <input class="form-check-input" type="radio" name="payment_method" id="pm_bank" value="bank_transfer" @checked($pm === 'bank_transfer')>
+                            <span><strong>Bank transfer (Alrajhi Bank)</strong><span>Transfer directly to our Alrajhi Bank account or scan the QR code.</span></span>
+                        </label>
+
+                        <div id="bankDetailsBox" class="mt-3 p-3 rounded border bg-light {{ $pm === 'bank_transfer' ? '' : 'd-none' }}">
+                            <div class="row g-3 align-items-center">
+                                <div class="col-sm-7">
+                                    <div class="small text-uppercase fw-bold text-primary mb-2">Alrajhi Bank Transfer Details</div>
+                                    <dl class="mb-0 small">
+                                        <div class="mb-1"><dt class="d-inline text-muted">Bank Name:</dt> <dd class="d-inline fw-semibold">Alrajhi Bank</dd></div>
+                                        <div class="mb-1"><dt class="d-inline text-muted">Account Holder:</dt> <dd class="d-inline fw-semibold">Faisal khan Sarwar Khan</dd></div>
+                                        <div class="mb-1"><dt class="d-inline text-muted">Account Number:</dt> <dd class="d-inline font-monospace fw-semibold">077010010006088062098</dd></div>
+                                        <div><dt class="d-inline text-muted">IBAN:</dt> <dd class="d-inline font-monospace fw-semibold">SA48 8000 0856 6080 1806 2098</dd></div>
+                                    </dl>
+                                </div>
+                                <div class="col-sm-5 text-center">
+                                    <img src="{{ asset('images/store/alrajhi-qr.png') }}" alt="Alrajhi Bank QR Code — Faisal Khan Sarwar Khan" class="img-fluid rounded border bg-white p-1" style="max-width: 150px;">
+                                    <div class="small text-muted mt-1">Scan to pay</div>
+                                </div>
+                            </div>
+                        </div>
+
                         @error('payment_method')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
                     </section>
 

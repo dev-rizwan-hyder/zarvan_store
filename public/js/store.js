@@ -40,6 +40,7 @@
         initTechoTabs();
         initPdpTabs();
         initWishlist();
+        initPaymentMethodToggle();
     });
 
     /* ---- Product options (Size / Color …) ---- */
@@ -653,5 +654,18 @@
                 if (badge) badge.textContent = count;
             });
         });
+    }
+
+    /* ---- Checkout Payment Method Toggle (COD / Bank Transfer) ---- */
+    function initPaymentMethodToggle() {
+        var box = document.getElementById('bankDetailsBox');
+        var radios = document.querySelectorAll('input[name="payment_method"]');
+        if (!box || !radios.length) return;
+        function sync() {
+            var checked = document.querySelector('input[name="payment_method"]:checked');
+            box.classList.toggle('d-none', !checked || checked.value !== 'bank_transfer');
+        }
+        radios.forEach(function (r) { r.addEventListener('change', sync); });
+        sync();
     }
 })();

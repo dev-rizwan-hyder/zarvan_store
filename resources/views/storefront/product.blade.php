@@ -121,8 +121,8 @@
                     </form>
 
                     <ul class="pdp-perks">
-                        <li><i class="bi bi-truck"></i>{{ $shippingFee > 0 ? 'Flat-rate shipping SAR '.number_format($shippingFee, 0).' (Free over SAR 5,000)' : 'Free shipping' }}</li>
-                        <li><i class="bi bi-cash-stack"></i>Cash on delivery available nationwide</li>
+                        <li><i class="bi bi-truck"></i>{{ $shippingFee > 0 ? 'Flat-rate shipping SAR '.number_format($shippingFee, 0).' (Free over SAR 500)' : 'Free shipping' }}</li>
+                        <li><i class="bi bi-cash-stack"></i>Cash on delivery &amp; Alrajhi Bank transfer</li>
                         <li><i class="bi bi-shield-check"></i>7-day quality &amp; replacement guarantee</li>
                     </ul>
                 </div>
@@ -154,7 +154,7 @@
                 </div>
             @endif
             <div data-pdp-pane="ship" class="d-none text-secondary" style="line-height:1.7;">
-                Express nationwide delivery across Pakistan. Orders over SAR 5,000 ship free; otherwise a flat SAR {{ number_format($shippingFee, 0) }} shipping fee applies. Cash on delivery is available at checkout.
+                Express nationwide delivery. Orders over SAR 500 ship free; otherwise a flat SAR {{ number_format($shippingFee, 0) }} shipping fee applies. Cash on delivery and Alrajhi Bank transfer are available at checkout.
             </div>
         </div>
 

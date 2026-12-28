@@ -1,7 +1,7 @@
 @php
     $storeName    = \App\Models\StoreSetting::getValue('store_name', 'ZARVAN');
     $shippingFee  = (float) \App\Models\StoreSetting::getValue('shipping_fee', 250);
-    $freeOver     = (float) \App\Models\StoreSetting::getValue('free_shipping_over', 5000);
+    $freeOver     = (float) \App\Models\StoreSetting::getValue('free_shipping_over', 500);
     $contactEmail = \App\Models\StoreSetting::getValue('contact_email', 'support@zarvan.com');
     $contactPhone = \App\Models\StoreSetting::getValue('contact_phone', '555-0100');
     $storeAddress = \App\Models\StoreSetting::getValue('address');
@@ -305,6 +305,7 @@
                     @endif
                     <div class="d-flex gap-2 mt-3">
                         <span class="badge bg-secondary">Cash on Delivery</span>
+                        <span class="badge bg-secondary">Bank Transfer</span>
                         <span class="badge bg-secondary">SAR</span>
                     </div>
                 </div>

@@ -39,7 +39,7 @@
                             <label class="form-label" for="free_shipping_over">Free shipping over</label>
                             <div class="input-group">
                                 <span class="input-group-text">SAR</span>
-                                <input type="number" step="1" min="0" name="free_shipping_over" id="free_shipping_over" class="form-control num @error('free_shipping_over') is-invalid @enderror" value="{{ old('free_shipping_over', $settings['free_shipping_over'] ?? 5000) }}" placeholder="0 = disabled">
+                                <input type="number" step="1" min="0" name="free_shipping_over" id="free_shipping_over" class="form-control num @error('free_shipping_over') is-invalid @enderror" value="{{ old('free_shipping_over', $settings['free_shipping_over'] ?? 500) }}" placeholder="0 = disabled">
                             </div>
                         </div>
                     </div>

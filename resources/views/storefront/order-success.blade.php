@@ -23,6 +23,22 @@
                             <div><dt>Ship to</dt><dd style="white-space: pre-line;">{{ $order->customer_name }}
 {{ $order->shipping_address }}</dd></div>
                         </dl>
+                        @if($order->payment_method === 'bank_transfer')
+                            <div class="mt-4 p-3 rounded border bg-light">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-sm-8">
+                                        <div class="small text-uppercase fw-bold text-primary mb-2">Alrajhi Bank Transfer Details</div>
+                                        <div class="small mb-1"><span class="text-muted">Bank Name:</span> <strong>Alrajhi Bank</strong></div>
+                                        <div class="small mb-1"><span class="text-muted">Account Holder:</span> <strong>Faisal khan Sarwar Khan</strong></div>
+                                        <div class="small mb-1"><span class="text-muted">Account Number:</span> <strong class="font-monospace">077010010006088062098</strong></div>
+                                        <div class="small"><span class="text-muted">IBAN:</span> <strong class="font-monospace">SA48 8000 0856 6080 1806 2098</strong></div>
+                                    </div>
+                                    <div class="col-sm-4 text-center">
+                                        <img src="{{ asset('images/store/alrajhi-qr.png') }}" alt="Alrajhi Bank QR Code" class="img-fluid rounded border bg-white p-1" style="max-width: 130px;">
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 </div>
 

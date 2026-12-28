@@ -42,7 +42,7 @@ class CheckoutController extends Controller
         }
 
         $baseShipping = (float) StoreSetting::getValue('shipping_fee', 0);
-        $freeOver = (float) StoreSetting::getValue('free_shipping_over', 5000);
+        $freeOver = (float) StoreSetting::getValue('free_shipping_over', 500);
         $shippingFee = ($baseShipping > 0 && $freeOver > 0 && $subtotal >= $freeOver) ? 0.0 : $baseShipping;
         $total = max(0, $subtotal - $discount) + $shippingFee;
 
@@ -70,7 +70,7 @@ class CheckoutController extends Controller
             'customer_email' => 'required|email|max:255',
             'customer_phone' => 'required|string|max:20',
             'shipping_address' => 'required|string',
-            'payment_method' => 'required|in:cod',
+            'payment_method' => 'required|in:cod,bank_transfer',
         ]);
 
         $subtotal = $this->cartSubtotal($cart);
@@ -86,7 +86,7 @@ class CheckoutController extends Controller
         }
 
         $baseShipping = (float) StoreSetting::getValue('shipping_fee', 0);
-        $freeOver = (float) StoreSetting::getValue('free_shipping_over', 5000);
+        $freeOver = (float) StoreSetting::getValue('free_shipping_over', 500);
         $shippingFee = ($baseShipping > 0 && $freeOver > 0 && $subtotal >= $freeOver) ? 0.0 : $baseShipping;
         $total = max(0, $subtotal - $discount) + $shippingFee;
 

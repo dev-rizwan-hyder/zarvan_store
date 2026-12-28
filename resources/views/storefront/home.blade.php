@@ -4,7 +4,7 @@
         $promoImage = \App\Models\StoreSetting::getValue('promo_image');
         $promoCode = \App\Models\StoreSetting::getValue('promo_code', 'WELCOME10');
         $shippingFeeVal = (float) \App\Models\StoreSetting::getValue('shipping_fee', 250);
-        $freeOverVal = (float) \App\Models\StoreSetting::getValue('free_shipping_over', 5000);
+        $freeOverVal = (float) \App\Models\StoreSetting::getValue('free_shipping_over', 500);
     @endphp
 
     {{-- 1. Techo Layered 3-Slide Hero --}}

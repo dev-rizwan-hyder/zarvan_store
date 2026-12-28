@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder
             ['key' => 'store_name', 'value' => 'ZARVAN'],
             ['key' => 'currency_symbol', 'value' => 'SAR'],
             ['key' => 'shipping_fee', 'value' => '250'],
-            ['key' => 'free_shipping_over', 'value' => '5000'],
+            ['key' => 'free_shipping_over', 'value' => '500'],
             ['key' => 'contact_email', 'value' => 'support@zarvan.com'],
             ['key' => 'contact_phone', 'value' => '555-0100'],
             ['key' => 'address', 'value' => '789 Store Blvd, Store City'],

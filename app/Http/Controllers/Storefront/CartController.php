@@ -48,7 +48,7 @@ class CartController extends Controller
         }
 
         $baseShipping = (float) \App\Models\StoreSetting::getValue('shipping_fee', 0);
-        $freeOver = (float) \App\Models\StoreSetting::getValue('free_shipping_over', 5000);
+        $freeOver = (float) \App\Models\StoreSetting::getValue('free_shipping_over', 500);
         $shippingFee = ($baseShipping > 0 && $freeOver > 0 && $subtotal >= $freeOver) ? 0.0 : $baseShipping;
         $total = max(0, $subtotal - $discount) + $shippingFee;
 
