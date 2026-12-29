@@ -35,6 +35,38 @@ class ProductController extends Controller
         return view('admin.products.form', compact('categories'));
     }
 
+    private function normalizeOptionPrices(?array $raw): ?array
+    {
+        if (! is_array($raw) || empty($raw)) {
+            return null;
+        }
+
+        $clean = [];
+        foreach ($raw as $comboKey => $entry) {
+            $key = trim((string) $comboKey);
+            if ($key === '' || ! is_array($entry)) {
+                continue;
+            }
+            $price = isset($entry['price']) && $entry['price'] !== '' && is_numeric($entry['price'])
+                ? round((float) $entry['price'], 2)
+                : null;
+            $salePrice = isset($entry['sale_price']) && $entry['sale_price'] !== '' && is_numeric($entry['sale_price'])
+                ? round((float) $entry['sale_price'], 2)
+                : null;
+
+            if ($price === null && $salePrice === null) {
+                continue;
+            }
+
+            $clean[$key] = [
+                'price' => $price,
+                'sale_price' => ($salePrice !== null && $salePrice > 0) ? $salePrice : null,
+            ];
+        }
+
+        return empty($clean) ? null : $clean;
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -47,6 +79,7 @@ class ProductController extends Controller
             'sale_price' => 'nullable|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'attributes' => 'nullable|array',
+            'option_prices' => 'nullable|array',
             'thumbnail' => 'nullable|image|max:2048',
             'is_active' => 'boolean',
         ]);
@@ -61,6 +94,7 @@ class ProductController extends Controller
             'sale_price' => $validated['sale_price'] ?? null,
             'stock' => $validated['stock'],
             'attributes' => $validated['attributes'] ?? null,
+            'option_prices' => $this->normalizeOptionPrices($validated['option_prices'] ?? null),
             'is_active' => $request->boolean('is_active'),
         ];
 
@@ -102,6 +136,7 @@ class ProductController extends Controller
             'sale_price' => 'nullable|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'attributes' => 'nullable|array',
+            'option_prices' => 'nullable|array',
             'thumbnail' => 'nullable|image|max:2048',
             'is_active' => 'boolean',
         ]);
@@ -116,6 +151,7 @@ class ProductController extends Controller
             'sale_price' => $validated['sale_price'] ?? null,
             'stock' => $validated['stock'],
             'attributes' => $validated['attributes'] ?? null,
+            'option_prices' => $this->normalizeOptionPrices($validated['option_prices'] ?? null),
             'is_active' => $request->boolean('is_active'),
         ];
 

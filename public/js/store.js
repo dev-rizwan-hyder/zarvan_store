@@ -43,8 +43,98 @@
         initPaymentMethodToggle();
     });
 
-    /* ---- Product options (Size / Color …) ---- */
+    function formatSar(num) {
+        return 'SAR ' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function buildComboKey(pairs) {
+        pairs.sort(function (a, b) {
+            return a[0].localeCompare(b[0], undefined, { numeric: true, sensitivity: 'base' });
+        });
+        return pairs.map(function (p) { return p[0] + ':' + p[1]; }).join('|');
+    }
+
+    /* ---- Product options (Size / Color / RAM / Storage …) ---- */
     function initOptions() {
+        var form = document.getElementById('addToCartForm');
+        var optionPrices = {};
+        var basePrice = 0;
+        var baseSale = null;
+
+        if (form) {
+            basePrice = parseFloat(form.getAttribute('data-base-price') || '0') || 0;
+            var rawSale = form.getAttribute('data-base-sale-price');
+            baseSale = rawSale ? parseFloat(rawSale) : null;
+            if (baseSale !== null && (isNaN(baseSale) || baseSale <= 0)) baseSale = null;
+            try {
+                optionPrices = JSON.parse(form.getAttribute('data-option-prices') || '{}') || {};
+            } catch (e) {
+                optionPrices = {};
+            }
+        }
+
+        function updateDisplayedPrice() {
+            if (!form) return;
+            var nowEl = document.querySelector('[data-price-now]');
+            var wasEl = document.querySelector('[data-price-was]');
+            var saveEl = document.querySelector('[data-price-save]');
+            if (!nowEl) return;
+
+            var pairs = [];
+            var allSelected = true;
+            form.querySelectorAll('[data-option-group]').forEach(function (group) {
+                var input = group.querySelector('.option-input');
+                var name = input ? (input.name || '').replace(/^options\[|\]$/g, '') : '';
+                var val = input ? input.value.trim() : '';
+                if (!val) {
+                    allSelected = false;
+                } else if (name) {
+                    pairs.push([name, val]);
+                }
+            });
+
+            var price = basePrice;
+            var sale = baseSale;
+
+            if (allSelected && pairs.length) {
+                var key = buildComboKey(pairs);
+                if (Object.prototype.hasOwnProperty.call(optionPrices, key)) {
+                    var entry = optionPrices[key];
+                    if (entry && typeof entry === 'object') {
+                        if (entry.price !== '' && entry.price !== null && entry.price !== undefined) {
+                            price = parseFloat(entry.price);
+                        }
+                        if (entry.sale_price !== '' && entry.sale_price !== null && entry.sale_price !== undefined) {
+                            sale = parseFloat(entry.sale_price);
+                            if (isNaN(sale) || sale <= 0) sale = null;
+                        } else {
+                            sale = null;
+                        }
+                    } else if (entry !== '' && entry !== null && !isNaN(parseFloat(entry))) {
+                        price = parseFloat(entry);
+                        sale = null;
+                    }
+                }
+            }
+
+            var hasSale = sale !== null && sale > 0 && sale < price;
+            var effective = sale !== null && sale > 0 ? sale : price;
+            nowEl.textContent = formatSar(effective);
+            nowEl.classList.toggle('on-sale', hasSale || (sale !== null && sale > 0));
+
+            if (wasEl) {
+                wasEl.classList.toggle('d-none', !hasSale);
+                if (hasSale) {
+                    wasEl.innerHTML = '<span class="visually-hidden">Was </span>' + formatSar(price);
+                }
+            }
+            if (saveEl) {
+                var pct = hasSale && price > 0 ? Math.round((1 - sale / price) * 100) : 0;
+                saveEl.classList.toggle('d-none', pct <= 0);
+                if (pct > 0) saveEl.textContent = 'Save ' + pct + '%';
+            }
+        }
+
         document.querySelectorAll('[data-option-group]').forEach(function (group) {
             var input = group.querySelector('.option-input');
             var chosen = group.querySelector('[data-chosen]');
@@ -59,9 +149,12 @@
                     if (input) input.value = btn.getAttribute('data-value');
                     if (chosen) chosen.textContent = btn.getAttribute('data-value');
                     group.classList.remove('has-error');
+                    updateDisplayedPrice();
                 });
             });
         });
+
+        updateDisplayedPrice();
     }
 
     function initRequiredOptions() {
@@ -174,7 +267,7 @@
         });
     }
 
-    /* ---- Admin: product attribute builder ----
+    /* ---- Admin: product attribute builder + per-combination option prices ----
        Rows of [name] [comma separated values]. On submit, they are written as
        attributes[Name][] hidden inputs, which the controller validates as an array. */
     function initAttributeBuilder() {
@@ -183,13 +276,116 @@
         var list = builder.querySelector('[data-attr-rows]');
         var tpl = builder.querySelector('template');
         var form = builder.closest('form');
+        var priceWrap = builder.querySelector('[data-option-prices-wrap]');
+        var priceBody = builder.querySelector('[data-option-prices-body]');
+        var priceCap = builder.querySelector('[data-option-prices-cap]');
+        var savedPrices = {};
+
+        if (priceWrap) {
+            try {
+                var parsed = JSON.parse(priceWrap.getAttribute('data-option-prices') || '{}');
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                    savedPrices = parsed;
+                }
+            } catch (e) {
+                savedPrices = {};
+            }
+        }
+
+        function collectAttrs() {
+            var groups = [];
+            list.querySelectorAll('.attr-row').forEach(function (row) {
+                var key = row.querySelector('[data-attr-key]').value.trim();
+                var values = row.querySelector('[data-attr-values]').value.split(',')
+                    .map(function (v) { return v.trim(); })
+                    .filter(Boolean);
+                if (key && values.length) groups.push({ key: key, values: values });
+            });
+            return groups;
+        }
+
+        function captureCurrentOptionPrices() {
+            if (!priceBody) return;
+            priceBody.querySelectorAll('tr[data-combo-key]').forEach(function (tr) {
+                var k = tr.getAttribute('data-combo-key');
+                var p = tr.querySelector('[data-opt-price]').value.trim();
+                var s = tr.querySelector('[data-opt-sale]').value.trim();
+                if (p !== '' || s !== '') {
+                    savedPrices[k] = { price: p, sale_price: s };
+                } else {
+                    delete savedPrices[k];
+                }
+            });
+        }
+
+        function cartesian(groups) {
+            return groups.reduce(function (acc, group) {
+                var next = [];
+                acc.forEach(function (combo) {
+                    group.values.forEach(function (val) {
+                        next.push(combo.concat([[group.key, val]]));
+                    });
+                });
+                return next;
+            }, [[]]);
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function renderOptionPrices() {
+            if (!priceWrap || !priceBody) return;
+            captureCurrentOptionPrices();
+            var groups = collectAttrs();
+            if (!groups.length) {
+                priceWrap.classList.add('d-none');
+                priceBody.innerHTML = '';
+                if (priceCap) priceCap.classList.add('d-none');
+                return;
+            }
+
+            var combos = cartesian(groups);
+            var capped = combos.length > 100;
+            if (capped) combos = combos.slice(0, 100);
+
+            priceBody.innerHTML = combos.map(function (pairs) {
+                var key = buildComboKey(pairs.slice());
+                var label = pairs.map(function (p) { return escapeAttr(p[0] + ': ' + p[1]); }).join(' <span class="text-muted mx-1">/</span> ');
+                var existing = savedPrices[key];
+                var pVal = '';
+                var sVal = '';
+                if (existing && typeof existing === 'object') {
+                    pVal = existing.price !== null && existing.price !== undefined ? existing.price : '';
+                    sVal = existing.sale_price !== null && existing.sale_price !== undefined ? existing.sale_price : '';
+                } else if (existing !== null && existing !== undefined) {
+                    pVal = existing;
+                }
+                var ek = escapeAttr(key);
+                return '<tr data-combo-key="' + ek + '">'
+                    + '<td class="small fw-medium">' + label + '</td>'
+                    + '<td><input type="number" step="0.01" min="0" class="form-control form-control-sm num" data-opt-price name="option_prices[' + ek + '][price]" value="' + escapeAttr(pVal) + '" placeholder="Base price"></td>'
+                    + '<td><input type="number" step="0.01" min="0" class="form-control form-control-sm num" data-opt-sale name="option_prices[' + ek + '][sale_price]" value="' + escapeAttr(sVal) + '" placeholder="Optional"></td>'
+                    + '</tr>';
+            }).join('');
+
+            priceWrap.classList.remove('d-none');
+            if (priceCap) priceCap.classList.toggle('d-none', !capped);
+        }
 
         function bindRow(row) {
             var rm = row.querySelector('[data-attr-remove]');
-            if (rm) rm.addEventListener('click', function () { row.remove(); });
+            if (rm) rm.addEventListener('click', function () {
+                row.remove();
+                renderOptionPrices();
+            });
+            row.querySelectorAll('input').forEach(function (inp) {
+                inp.addEventListener('input', renderOptionPrices);
+            });
         }
 
         list.querySelectorAll('.attr-row').forEach(bindRow);
+        renderOptionPrices();
 
         builder.querySelector('[data-attr-add]').addEventListener('click', function () {
             var row = tpl.content.firstElementChild.cloneNode(true);

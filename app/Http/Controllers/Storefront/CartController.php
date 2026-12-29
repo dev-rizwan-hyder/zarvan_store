@@ -82,20 +82,26 @@ class CartController extends Controller
             return back()->with('error', 'Only '.$product->stock.' unit(s) available in stock.');
         }
 
-        $validated['options'] = array_filter($validated['options'] ?? [], fn ($v) => $v !== null && $v !== '') ?: null;
+        $cleanOptions = array_filter($validated['options'] ?? [], fn ($v) => $v !== null && $v !== '');
+        ksort($cleanOptions, SORT_NATURAL | SORT_FLAG_CASE);
+        $validated['options'] = $cleanOptions ?: null;
+
+        $resolved = $product->resolvePrice($cleanOptions);
 
         // URL-safe key: the raw options JSON contains braces that break route() generation.
         $key = $validated['product_id'].'-'.($validated['options'] ? substr(md5(json_encode($validated['options'])), 0, 12) : 'base');
 
         if (isset($cart[$key])) {
             $cart[$key]['quantity'] += $validated['quantity'];
+            $cart[$key]['price'] = $resolved['price'];
+            $cart[$key]['sale_price'] = $resolved['sale_price'];
         } else {
             $cart[$key] = [
                 'product_id' => $product->id,
                 'name' => $product->name,
                 'slug' => $product->slug,
-                'price' => (float) $product->price,
-                'sale_price' => $product->sale_price ? (float) $product->sale_price : null,
+                'price' => $resolved['price'],
+                'sale_price' => $resolved['sale_price'],
                 'thumbnail' => $product->thumbnail,
                 'quantity' => (int) $validated['quantity'],
                 'options' => $validated['options'] ?? null,

@@ -62,12 +62,10 @@
                         <div class="sku">SKU <span class="mono">{{ $product->sku }}</span></div>
                     @endif
 
-                    <div class="price-row">
-                        <span class="now {{ $product->isOnSale() ? 'on-sale' : '' }}">SAR {{ number_format($product->effective_price, 0) }}</span>
-                        @if($product->isOnSale())
-                            <span class="was"><span class="visually-hidden">Was </span>SAR {{ number_format($product->price, 0) }}</span>
-                            @if($savePct > 0)<span class="save">Save {{ $savePct }}%</span>@endif
-                        @endif
+                    <div class="price-row" data-price-row>
+                        <span class="now {{ $product->isOnSale() ? 'on-sale' : '' }}" data-price-now>SAR {{ number_format($product->effective_price, 0) }}</span>
+                        <span class="was {{ $product->isOnSale() ? '' : 'd-none' }}" data-price-was><span class="visually-hidden">Was </span>SAR {{ number_format($product->price, 0) }}</span>
+                        <span class="save {{ $product->isOnSale() && $savePct > 0 ? '' : 'd-none' }}" data-price-save>Save {{ $savePct }}%</span>
                     </div>
 
                     <div class="mt-2">
@@ -80,7 +78,13 @@
                         @endif
                     </div>
 
-                    <form action="{{ route('cart.add') }}" method="POST" id="addToCartForm" data-require-options>
+                    <form action="{{ route('cart.add') }}"
+                          method="POST"
+                          id="addToCartForm"
+                          data-require-options
+                          data-base-price="{{ (float) $product->price }}"
+                          data-base-sale-price="{{ $product->sale_price !== null && (float) $product->sale_price > 0 ? (float) $product->sale_price : '' }}"
+                          data-option-prices='@json($product->option_prices ?? (object) [])'>
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
 

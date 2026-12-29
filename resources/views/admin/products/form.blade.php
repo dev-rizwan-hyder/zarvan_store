@@ -2,6 +2,8 @@
     $product = $product ?? null;
     $attrs = old('attributes', $product?->attributes ?? []);
     $attrs = is_array($attrs) ? $attrs : [];
+    $optionPrices = old('option_prices', $product?->option_prices ?? []);
+    $optionPrices = is_array($optionPrices) ? $optionPrices : [];
 @endphp
 <x-admin :title="$product ? 'Edit product' : 'Add product'">
     <div class="admin-page-head">
@@ -96,6 +98,24 @@
                                 <button type="button" class="btn btn-outline-secondary btn-sm btn-icon" data-attr-remove aria-label="Remove option"><i class="bi bi-x-lg"></i></button>
                             </div>
                         </template>
+
+                        <div class="mt-4 pt-3 border-top d-none" data-option-prices-wrap data-option-prices='@json($optionPrices)'>
+                            <h3 class="h6 fw-semibold mb-1">Option prices (optional)</h3>
+                            <p class="form-section-desc mb-3">Set a separate price for each combination. Leave blank to use the base price above.</p>
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Option combination</th>
+                                            <th style="width: 170px;">Price (SAR)</th>
+                                            <th style="width: 170px;">Sale price (SAR)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody data-option-prices-body></tbody>
+                                </table>
+                            </div>
+                            <p class="small text-muted mt-2 mb-0 d-none" data-option-prices-cap>Showing the first 100 combinations.</p>
+                        </div>
                     </div>
                 </div>
             </div>

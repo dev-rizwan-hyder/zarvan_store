@@ -119,14 +119,17 @@ class CheckoutController extends Controller
 
                     $product->decrement('stock', $item['quantity']);
 
+                    $resolved = $product->resolvePrice($item['options'] ?? []);
+                    $unitPrice = $resolved['effective_price'];
+
                     OrderItem::create([
                         'order_id' => $order->id,
                         'product_id' => $product->id,
                         'product_name' => $item['name'],
-                        'unit_price' => $item['sale_price'] ?? $item['price'],
+                        'unit_price' => $unitPrice,
                         'quantity' => $item['quantity'],
                         'selected_options' => $item['options'],
-                        'line_total' => (float) ($item['sale_price'] ?? $item['price']) * (int) $item['quantity'],
+                        'line_total' => $unitPrice * (int) $item['quantity'],
                     ]);
                 }
 
