@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
+use App\Mail\NewOrderAdminMail;
+use App\Mail\OrderConfirmationMail;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -10,6 +12,8 @@ use App\Models\Product;
 use App\Models\StoreSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class CheckoutController extends Controller
@@ -91,9 +95,10 @@ class CheckoutController extends Controller
         $total = max(0, $subtotal - $discount) + $shippingFee;
 
         $orderNumber = strtoupper('ORD-'.Str::random(10));
+        $placedOrder = null;
 
         try {
-            DB::transaction(function () use ($validated, $cart, $subtotal, $coupon, $discount, $shippingFee, $total, $orderNumber) {
+            DB::transaction(function () use ($validated, $cart, $subtotal, $coupon, $discount, $shippingFee, $total, $orderNumber, &$placedOrder) {
                 $order = Order::create([
                     'order_number' => $orderNumber,
                     'user_id' => auth()->id(),
@@ -136,9 +141,41 @@ class CheckoutController extends Controller
                 if ($coupon) {
                     $coupon->increment('used_count');
                 }
+
+                $placedOrder = $order;
             });
         } catch (\RuntimeException $e) {
             return redirect('/cart')->with('error', $e->getMessage());
+        }
+
+        if ($placedOrder) {
+            $placedOrder->load('items');
+
+            try {
+                Mail::to($placedOrder->customer_email)->send(new OrderConfirmationMail($placedOrder));
+            } catch (\Throwable $e) {
+                Log::error('Customer order confirmation email failed', [
+                    'order' => $placedOrder->order_number,
+                    'email' => $placedOrder->customer_email,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+
+            $adminEmail = config('mail.admin_address')
+                ?: StoreSetting::getValue('contact_email')
+                ?: config('mail.from.address');
+
+            if ($adminEmail && filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
+                try {
+                    Mail::to($adminEmail)->send(new NewOrderAdminMail($placedOrder));
+                } catch (\Throwable $e) {
+                    Log::error('Admin order notification email failed', [
+                        'order' => $placedOrder->order_number,
+                        'email' => $adminEmail,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
         }
 
         session()->forget(['cart', 'coupon_code']);
